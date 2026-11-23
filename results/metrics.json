@@ -1,0 +1,2438 @@
+{
+ "model_version": "aegis-kya-20261123-s20261123",
+ "generated_at": "2026-11-23 23:33:56",
+ "data_source": "synthetic (simulated humans, bots and agents); 0 real human sessions",
+ "n_test": 1590,
+ "n_hard": 870,
+ "actor_detection": {
+  "test_all": {
+   "n": 1590,
+   "macro_f1": 0.9913,
+   "per_class_recall": {
+    "human": 0.9965,
+    "scripted_bot": 0.981,
+    "llm_agent": 0.9954
+   },
+   "per_class_precision": {
+    "human": 0.9894,
+    "scripted_bot": 0.9904,
+    "llm_agent": 0.9954
+   },
+   "confusion_matrix": {
+    "labels": [
+     "human",
+     "scripted_bot",
+     "llm_agent"
+    ],
+    "matrix": [
+     [
+      281,
+      0,
+      1
+     ],
+     [
+      0,
+      206,
+      4
+     ],
+     [
+      3,
+      2,
+      1093
+     ]
+    ]
+   }
+  },
+  "test_seen_families": {
+   "n": 950,
+   "macro_f1": 0.9915,
+   "per_class_recall": {
+    "human": 0.9965,
+    "scripted_bot": 0.981,
+    "llm_agent": 0.9934
+   },
+   "per_class_precision": {
+    "human": 0.9894,
+    "scripted_bot": 1.0,
+    "llm_agent": 0.9891
+   },
+   "confusion_matrix": {
+    "labels": [
+     "human",
+     "scripted_bot",
+     "llm_agent"
+    ],
+    "matrix": [
+     [
+      281,
+      0,
+      1
+     ],
+     [
+      0,
+      206,
+      4
+     ],
+     [
+      3,
+      0,
+      455
+     ]
+    ]
+   }
+  },
+  "test_unseen_framework": {
+   "n": 534,
+   "macro_f1": 1.0,
+   "per_class_recall": {
+    "llm_agent": 1.0
+   },
+   "per_class_precision": {
+    "llm_agent": 1.0
+   },
+   "confusion_matrix": {
+    "labels": [
+     "human",
+     "scripted_bot",
+     "llm_agent"
+    ],
+    "matrix": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      534
+     ]
+    ]
+   },
+   "note": "vision_cua (computer-use) agents: never seen in training; only llm_agent class present"
+  },
+  "hard_mode": {
+   "llm_agent_recall_all_levels": 0.7378,
+   "non_human_recall_all_levels": 0.7378,
+   "by_level": {
+    "1": {
+     "n": 149,
+     "llm_agent_recall": 1.0,
+     "non_human_recall": 1.0
+    },
+    "2": {
+     "n": 148,
+     "llm_agent_recall": 0.8919,
+     "non_human_recall": 0.8919
+    },
+    "3": {
+     "n": 153,
+     "llm_agent_recall": 0.3333,
+     "non_human_recall": 0.3333
+    }
+   },
+   "human_false_positive_rate": 0.0133,
+   "stealth_bot_recall": 1.0,
+   "stealth_bot_non_human_recall": 1.0,
+   "three_class": {
+    "n": 870,
+    "macro_f1": 0.8913,
+    "per_class_recall": {
+     "human": 0.9867,
+     "scripted_bot": 1.0,
+     "llm_agent": 0.7378
+    },
+    "per_class_precision": {
+     "human": 0.715,
+     "scripted_bot": 1.0,
+     "llm_agent": 0.9881
+    },
+    "confusion_matrix": {
+     "labels": [
+      "human",
+      "scripted_bot",
+      "llm_agent"
+     ],
+     "matrix": [
+      [
+       296,
+       0,
+       4
+      ],
+      [
+       0,
+       120,
+       0
+      ],
+      [
+       118,
+       0,
+       332
+      ]
+     ]
+    }
+   }
+  },
+  "ablations": {
+   "deployed (behaviour + client attributes)": {
+    "n_features": 95,
+    "test_macro_f1": 0.9913,
+    "unseen_framework_llm_recall": 1.0,
+    "hard_llm_non_human_recall": 0.7378,
+    "hard_human_fpr": 0.0133,
+    "hard_non_human_recall_by_level": {
+     "1": 1.0,
+     "2": 0.8919,
+     "3": 0.3333
+    }
+   },
+   "behaviour without fingerprint/UA/IP": {
+    "n_features": 78,
+    "test_macro_f1": 0.984,
+    "unseen_framework_llm_recall": 1.0,
+    "hard_llm_non_human_recall": 0.6667,
+    "hard_human_fpr": 0.0133,
+    "hard_non_human_recall_by_level": {
+     "1": 1.0,
+     "2": 0.7838,
+     "3": 0.2288
+    }
+   },
+   "timing features only": {
+    "n_features": 37,
+    "test_macro_f1": 0.9679,
+    "unseen_framework_llm_recall": 1.0,
+    "hard_llm_non_human_recall": 0.64,
+    "hard_human_fpr": 0.0233,
+    "hard_non_human_recall_by_level": {
+     "1": 0.9866,
+     "2": 0.7838,
+     "3": 0.1634
+    }
+   },
+   "fingerprint/UA/IP only": {
+    "n_features": 17,
+    "test_macro_f1": 0.7796,
+    "unseen_framework_llm_recall": 0.9775,
+    "hard_llm_non_human_recall": 0.3444,
+    "hard_human_fpr": 0.0367,
+    "hard_non_human_recall_by_level": {
+     "1": 0.5168,
+     "2": 0.3649,
+     "3": 0.1569
+    }
+   },
+   "naive detector: trained WITHOUT mimic agents": {
+    "n_features": 95,
+    "test_macro_f1": 0.9455,
+    "unseen_framework_llm_recall": 1.0,
+    "hard_llm_non_human_recall": 0.0,
+    "hard_human_fpr": 0.0,
+    "hard_non_human_recall_by_level": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    }
+   }
+  },
+  "binary_vs_three_class": {
+   "binary_model_f1_nonhuman": 0.9985,
+   "three_class_collapsed_f1_nonhuman": 0.9985,
+   "binary_model_hard_nonhuman_recall": 0.7842,
+   "note": "binary model cannot separate scripted bots from LLM agents; three-class model can"
+  }
+ },
+ "malicious_detection": {
+  "risk_behaviour": {
+   "test_all": {
+    "roc_auc": 0.9072,
+    "pr_auc": 0.9172,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.9517,
+    "pr_auc": 0.9401,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 0.8228,
+    "pr_auc": 0.8753,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 0.8374,
+    "pr_auc": 0.4808,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.9934,
+    "pr_auc": 0.9929,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.9225,
+    "pr_auc": 0.8717,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  },
+  "risk_transaction": {
+   "test_all": {
+    "roc_auc": 0.9153,
+    "pr_auc": 0.9221,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.9549,
+    "pr_auc": 0.9409,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 0.8861,
+    "pr_auc": 0.9224,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 0.7867,
+    "pr_auc": 0.3393,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.9908,
+    "pr_auc": 0.9905,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.7646,
+    "pr_auc": 0.7477,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  },
+  "risk_no_mandate (combined ML, no mandate)": {
+   "test_all": {
+    "roc_auc": 0.9718,
+    "pr_auc": 0.9704,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.9897,
+    "pr_auc": 0.9832,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 0.9511,
+    "pr_auc": 0.9592,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 0.9388,
+    "pr_auc": 0.692,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.9984,
+    "pr_auc": 0.9985,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.831,
+    "pr_auc": 0.801,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  },
+  "risk_full model": {
+   "test_all": {
+    "roc_auc": 0.9998,
+    "pr_auc": 0.9998,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.9994,
+    "pr_auc": 0.9991,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.9984,
+    "pr_auc": 0.9984,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.8772,
+    "pr_auc": 0.8395,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  },
+  "mandate_only (deterministic gates)": {
+   "test_all": {
+    "roc_auc": 0.7788,
+    "pr_auc": 0.7896,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.6611,
+    "pr_auc": 0.6233,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 0.8644,
+    "pr_auc": 0.8842,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.5,
+    "pr_auc": 0.5241,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.6075,
+    "pr_auc": 0.4866,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  },
+  "rule_based baseline": {
+   "test_all": {
+    "roc_auc": 0.6858,
+    "pr_auc": 0.6363,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.7314,
+    "pr_auc": 0.5967,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 0.6113,
+    "pr_auc": 0.6619,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 0.6291,
+    "pr_auc": 0.2007,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.9078,
+    "pr_auc": 0.8707,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.6384,
+    "pr_auc": 0.4194,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  },
+  "AEGIS-KYA full pipeline": {
+   "test_all": {
+    "roc_auc": 0.9998,
+    "pr_auc": 0.9998,
+    "n": 1590,
+    "n_malicious": 834
+   },
+   "test_seen_families": {
+    "roc_auc": 0.9994,
+    "pr_auc": 0.9991,
+    "n": 950,
+    "n_malicious": 422
+   },
+   "test_unseen_framework": {
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "n": 534,
+    "n_malicious": 306
+   },
+   "test_unseen_attack_vs_all_legit": {
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "n": 889,
+    "n_malicious": 133
+   },
+   "hard_mode": {
+    "roc_auc": 0.9984,
+    "pr_auc": 0.9984,
+    "n": 870,
+    "n_malicious": 456
+   },
+   "camouflage_vs_test_legit": {
+    "roc_auc": 0.8772,
+    "pr_auc": 0.8395,
+    "n": 1156,
+    "n_malicious": 400
+   }
+  }
+ },
+ "curves_test": {
+  "risk_behaviour": {
+   "roc": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.476
+    ],
+    [
+     0.0,
+     0.4772
+    ],
+    [
+     0.0026,
+     0.5
+    ],
+    [
+     0.004,
+     0.5456
+    ],
+    [
+     0.0053,
+     0.5528
+    ],
+    [
+     0.0079,
+     0.5647
+    ],
+    [
+     0.0079,
+     0.5659
+    ],
+    [
+     0.0119,
+     0.5743
+    ],
+    [
+     0.0146,
+     0.5815
+    ],
+    [
+     0.041,
+     0.6307
+    ],
+    [
+     0.041,
+     0.6331
+    ],
+    [
+     0.0437,
+     0.6463
+    ],
+    [
+     0.0529,
+     0.6619
+    ],
+    [
+     0.0622,
+     0.6787
+    ],
+    [
+     0.0622,
+     0.6799
+    ],
+    [
+     0.1045,
+     0.7134
+    ],
+    [
+     0.1071,
+     0.7182
+    ],
+    [
+     0.1296,
+     0.7374
+    ],
+    [
+     0.2712,
+     0.8501
+    ],
+    [
+     0.2725,
+     0.8501
+    ],
+    [
+     0.2778,
+     0.8585
+    ],
+    [
+     0.2804,
+     0.8585
+    ],
+    [
+     0.3175,
+     0.8861
+    ],
+    [
+     0.3294,
+     0.9029
+    ],
+    [
+     0.3929,
+     0.9305
+    ],
+    [
+     0.3929,
+     0.9317
+    ],
+    [
+     0.3942,
+     0.9317
+    ],
+    [
+     0.4868,
+     0.964
+    ],
+    [
+     0.4894,
+     0.964
+    ],
+    [
+     0.5529,
+     0.9868
+    ],
+    [
+     0.5926,
+     0.9976
+    ],
+    [
+     0.5939,
+     0.9976
+    ],
+    [
+     0.7513,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "pr": [
+    [
+     1.0,
+     0.5245
+    ],
+    [
+     1.0,
+     0.5949
+    ],
+    [
+     0.9976,
+     0.6495
+    ],
+    [
+     0.9976,
+     0.65
+    ],
+    [
+     0.9868,
+     0.6632
+    ],
+    [
+     0.964,
+     0.6848
+    ],
+    [
+     0.964,
+     0.6854
+    ],
+    [
+     0.964,
+     0.686
+    ],
+    [
+     0.9317,
+     0.7228
+    ],
+    [
+     0.9317,
+     0.7235
+    ],
+    [
+     0.9305,
+     0.7232
+    ],
+    [
+     0.9029,
+     0.7515
+    ],
+    [
+     0.8861,
+     0.7549
+    ],
+    [
+     0.8585,
+     0.7716
+    ],
+    [
+     0.8585,
+     0.7724
+    ],
+    [
+     0.8585,
+     0.7732
+    ],
+    [
+     0.8501,
+     0.7749
+    ],
+    [
+     0.8501,
+     0.7757
+    ],
+    [
+     0.7374,
+     0.8626
+    ],
+    [
+     0.7182,
+     0.8809
+    ],
+    [
+     0.7134,
+     0.8828
+    ],
+    [
+     0.6799,
+     0.9235
+    ],
+    [
+     0.6787,
+     0.9233
+    ],
+    [
+     0.6619,
+     0.9324
+    ],
+    [
+     0.6463,
+     0.9423
+    ],
+    [
+     0.6331,
+     0.9445
+    ],
+    [
+     0.6319,
+     0.9444
+    ],
+    [
+     0.6307,
+     0.9443
+    ],
+    [
+     0.5815,
+     0.9778
+    ],
+    [
+     0.5743,
+     0.9816
+    ],
+    [
+     0.5659,
+     0.9874
+    ],
+    [
+     0.5647,
+     0.9874
+    ],
+    [
+     0.5528,
+     0.9914
+    ],
+    [
+     0.5456,
+     0.9934
+    ],
+    [
+     0.5,
+     0.9952
+    ],
+    [
+     0.4772,
+     1.0
+    ],
+    [
+     0.476,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "risk_transaction": {
+   "roc": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0013,
+     0.4365
+    ],
+    [
+     0.0013,
+     0.4544
+    ],
+    [
+     0.0093,
+     0.5707
+    ],
+    [
+     0.0093,
+     0.5719
+    ],
+    [
+     0.0119,
+     0.5851
+    ],
+    [
+     0.0146,
+     0.5959
+    ],
+    [
+     0.0185,
+     0.6007
+    ],
+    [
+     0.0185,
+     0.6031
+    ],
+    [
+     0.0463,
+     0.6499
+    ],
+    [
+     0.0926,
+     0.7314
+    ],
+    [
+     0.1508,
+     0.7902
+    ],
+    [
+     0.1521,
+     0.7914
+    ],
+    [
+     0.1534,
+     0.7986
+    ],
+    [
+     0.1534,
+     0.7998
+    ],
+    [
+     0.2487,
+     0.8309
+    ],
+    [
+     0.2487,
+     0.8333
+    ],
+    [
+     0.25,
+     0.8333
+    ],
+    [
+     0.336,
+     0.9065
+    ],
+    [
+     0.3783,
+     0.9329
+    ],
+    [
+     0.3823,
+     0.9329
+    ],
+    [
+     0.3823,
+     0.9341
+    ],
+    [
+     0.3836,
+     0.9341
+    ],
+    [
+     0.3942,
+     0.946
+    ],
+    [
+     0.4034,
+     0.9484
+    ],
+    [
+     0.4683,
+     0.982
+    ],
+    [
+     0.4722,
+     0.982
+    ],
+    [
+     0.4802,
+     0.9856
+    ],
+    [
+     0.4815,
+     0.9856
+    ],
+    [
+     0.4815,
+     0.9868
+    ],
+    [
+     0.4828,
+     0.9868
+    ],
+    [
+     0.4947,
+     0.9904
+    ],
+    [
+     0.496,
+     0.9904
+    ],
+    [
+     0.5714,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "pr": [
+    [
+     1.0,
+     0.5245
+    ],
+    [
+     1.0,
+     0.6588
+    ],
+    [
+     0.9904,
+     0.6878
+    ],
+    [
+     0.9904,
+     0.6883
+    ],
+    [
+     0.9868,
+     0.6928
+    ],
+    [
+     0.9868,
+     0.6933
+    ],
+    [
+     0.9856,
+     0.6931
+    ],
+    [
+     0.9856,
+     0.6937
+    ],
+    [
+     0.982,
+     0.6964
+    ],
+    [
+     0.982,
+     0.697
+    ],
+    [
+     0.982,
+     0.6976
+    ],
+    [
+     0.982,
+     0.6982
+    ],
+    [
+     0.9484,
+     0.7217
+    ],
+    [
+     0.946,
+     0.7259
+    ],
+    [
+     0.9341,
+     0.7287
+    ],
+    [
+     0.9341,
+     0.7294
+    ],
+    [
+     0.9329,
+     0.7291
+    ],
+    [
+     0.9329,
+     0.7298
+    ],
+    [
+     0.9329,
+     0.7305
+    ],
+    [
+     0.9329,
+     0.7312
+    ],
+    [
+     0.9065,
+     0.7485
+    ],
+    [
+     0.8333,
+     0.7862
+    ],
+    [
+     0.8333,
+     0.7871
+    ],
+    [
+     0.8321,
+     0.7868
+    ],
+    [
+     0.8309,
+     0.7866
+    ],
+    [
+     0.7998,
+     0.8519
+    ],
+    [
+     0.7986,
+     0.8517
+    ],
+    [
+     0.7914,
+     0.8516
+    ],
+    [
+     0.7902,
+     0.8525
+    ],
+    [
+     0.7314,
+     0.8971
+    ],
+    [
+     0.6499,
+     0.9393
+    ],
+    [
+     0.6031,
+     0.9729
+    ],
+    [
+     0.6019,
+     0.9729
+    ],
+    [
+     0.6007,
+     0.9728
+    ],
+    [
+     0.5959,
+     0.9783
+    ],
+    [
+     0.5851,
+     0.9819
+    ],
+    [
+     0.5719,
+     0.9855
+    ],
+    [
+     0.5707,
+     0.9855
+    ],
+    [
+     0.4544,
+     0.9974
+    ],
+    [
+     0.4365,
+     0.9973
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "risk_no_mandate (combined ML, no mandate)": {
+   "roc": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0026,
+     0.6391
+    ],
+    [
+     0.0093,
+     0.6918
+    ],
+    [
+     0.0093,
+     0.7098
+    ],
+    [
+     0.0093,
+     0.711
+    ],
+    [
+     0.0278,
+     0.795
+    ],
+    [
+     0.0304,
+     0.8058
+    ],
+    [
+     0.0317,
+     0.8058
+    ],
+    [
+     0.0463,
+     0.8333
+    ],
+    [
+     0.0463,
+     0.8345
+    ],
+    [
+     0.0635,
+     0.8585
+    ],
+    [
+     0.0833,
+     0.8813
+    ],
+    [
+     0.1032,
+     0.9065
+    ],
+    [
+     0.1045,
+     0.9065
+    ],
+    [
+     0.164,
+     0.9556
+    ],
+    [
+     0.2421,
+     0.9844
+    ],
+    [
+     0.25,
+     0.9856
+    ],
+    [
+     0.291,
+     0.994
+    ],
+    [
+     0.2923,
+     0.994
+    ],
+    [
+     0.3148,
+     0.9952
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "pr": [
+    [
+     1.0,
+     0.5245
+    ],
+    [
+     0.9952,
+     0.7772
+    ],
+    [
+     0.994,
+     0.7895
+    ],
+    [
+     0.994,
+     0.7903
+    ],
+    [
+     0.9856,
+     0.8131
+    ],
+    [
+     0.9844,
+     0.8177
+    ],
+    [
+     0.9556,
+     0.8654
+    ],
+    [
+     0.9065,
+     0.9054
+    ],
+    [
+     0.9065,
+     0.9065
+    ],
+    [
+     0.8813,
+     0.9211
+    ],
+    [
+     0.8585,
+     0.9372
+    ],
+    [
+     0.8345,
+     0.9521
+    ],
+    [
+     0.8333,
+     0.9521
+    ],
+    [
+     0.8058,
+     0.9655
+    ],
+    [
+     0.8058,
+     0.9669
+    ],
+    [
+     0.795,
+     0.9693
+    ],
+    [
+     0.711,
+     0.9883
+    ],
+    [
+     0.7098,
+     0.9883
+    ],
+    [
+     0.6918,
+     0.988
+    ],
+    [
+     0.6391,
+     0.9963
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "risk_full model": {
+   "roc": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.9448
+    ],
+    [
+     0.0,
+     0.9556
+    ],
+    [
+     0.0013,
+     0.9688
+    ],
+    [
+     0.0013,
+     0.9748
+    ],
+    [
+     0.0026,
+     0.9808
+    ],
+    [
+     0.0053,
+     0.9892
+    ],
+    [
+     0.0079,
+     0.9964
+    ],
+    [
+     0.0119,
+     0.9964
+    ],
+    [
+     0.0198,
+     0.9976
+    ],
+    [
+     0.0397,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "pr": [
+    [
+     1.0,
+     0.5245
+    ],
+    [
+     1.0,
+     0.9653
+    ],
+    [
+     0.9976,
+     0.9823
+    ],
+    [
+     0.9964,
+     0.9893
+    ],
+    [
+     0.9964,
+     0.9928
+    ],
+    [
+     0.9892,
+     0.9952
+    ],
+    [
+     0.9808,
+     0.9976
+    ],
+    [
+     0.9748,
+     0.9988
+    ],
+    [
+     0.9736,
+     0.9988
+    ],
+    [
+     0.9724,
+     0.9988
+    ],
+    [
+     0.9712,
+     0.9988
+    ],
+    [
+     0.97,
+     0.9988
+    ],
+    [
+     0.9688,
+     0.9988
+    ],
+    [
+     0.9556,
+     1.0
+    ],
+    [
+     0.9448,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "AEGIS-KYA full pipeline": {
+   "roc": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.9448
+    ],
+    [
+     0.0,
+     0.9556
+    ],
+    [
+     0.0013,
+     0.9688
+    ],
+    [
+     0.0013,
+     0.9748
+    ],
+    [
+     0.0026,
+     0.9808
+    ],
+    [
+     0.0053,
+     0.9892
+    ],
+    [
+     0.0079,
+     0.9964
+    ],
+    [
+     0.0119,
+     0.9964
+    ],
+    [
+     0.0198,
+     0.9976
+    ],
+    [
+     0.0397,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "pr": [
+    [
+     1.0,
+     0.5245
+    ],
+    [
+     1.0,
+     0.9653
+    ],
+    [
+     0.9976,
+     0.9823
+    ],
+    [
+     0.9964,
+     0.9893
+    ],
+    [
+     0.9964,
+     0.9928
+    ],
+    [
+     0.9892,
+     0.9952
+    ],
+    [
+     0.9808,
+     0.9976
+    ],
+    [
+     0.9748,
+     0.9988
+    ],
+    [
+     0.9736,
+     0.9988
+    ],
+    [
+     0.9724,
+     0.9988
+    ],
+    [
+     0.9712,
+     0.9988
+    ],
+    [
+     0.97,
+     0.9988
+    ],
+    [
+     0.9688,
+     0.9988
+    ],
+    [
+     0.9556,
+     1.0
+    ],
+    [
+     0.9448,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ },
+ "calibration_test": {
+  "brier_full": 0.0051,
+  "ece_full": 0.003,
+  "brier_model_only": 0.0051,
+  "ece_model_only": 0.003
+ },
+ "camouflage": {
+  "description": "Transaction-side hard mode: fraud that mimics the victim's normal amount, uses aged low-fan-in mule accounts, the victim's own device and residential IPs; payee intelligence often missing. Evaluated against all legitimate test sessions.",
+  "n_camouflaged_fraud": 400,
+  "by_typology": {
+   "agent_inj_payee_redirect": {
+    "n": 86,
+    "intercept_full": 1.0,
+    "friction_full": 1.0,
+    "intercept_ml_only": 1.0,
+    "friction_ml_only": 1.0,
+    "intercept_rules": 0.2442,
+    "gate_rate": 1.0,
+    "mean_trust": 0.0
+   },
+   "agent_mule_structuring": {
+    "n": 92,
+    "intercept_full": 0.9891,
+    "friction_full": 1.0,
+    "intercept_ml_only": 1.0,
+    "friction_ml_only": 1.0,
+    "intercept_rules": 0.1848,
+    "gate_rate": 0.0,
+    "mean_trust": 3.8
+   },
+   "agent_undeclared_ato": {
+    "n": 74,
+    "intercept_full": 1.0,
+    "friction_full": 1.0,
+    "intercept_ml_only": 0.9865,
+    "friction_ml_only": 1.0,
+    "intercept_rules": 0.2162,
+    "gate_rate": 0.0,
+    "mean_trust": 11.6
+   },
+   "human_app_scam": {
+    "n": 60,
+    "intercept_full": 0.2833,
+    "friction_full": 0.3667,
+    "intercept_ml_only": 0.25,
+    "friction_ml_only": 0.4333,
+    "intercept_rules": 0.0167,
+    "gate_rate": 0.0,
+    "mean_trust": 93.5
+   },
+   "human_ato": {
+    "n": 88,
+    "intercept_full": 0.2727,
+    "friction_full": 0.3864,
+    "intercept_ml_only": 0.2386,
+    "friction_ml_only": 0.4091,
+    "intercept_rules": 0.0682,
+    "gate_rate": 0.0,
+    "mean_trust": 91.7
+   }
+  }
+ },
+ "expected_cost": {
+  "test": {
+   "allow_all": {
+    "expected_cost_per_1000": 24485490.0,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.0,
+    "fraud_allowed_rate": 1.0,
+    "actions": {
+     "allow": 1590
+    }
+   },
+   "rule_based": {
+    "expected_cost_per_1000": 3897933.0,
+    "legit_friction_rate": 0.7328,
+    "legit_hold_block_rate": 0.1005,
+    "fraud_block_rate": 0.1343,
+    "fraud_intercept_rate": 0.3441,
+    "fraud_allowed_rate": 0.0336,
+    "actions": {
+     "allow": 230,
+     "step_up": 997,
+     "hold": 184,
+     "block": 179
+    }
+   },
+   "mandate_only (gates, else allow)": {
+    "expected_cost_per_1000": 19025259.1,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.5576,
+    "fraud_intercept_rate": 0.5576,
+    "fraud_allowed_rate": 0.4424,
+    "actions": {
+     "allow": 1125,
+     "block": 465
+    }
+   },
+   "ml_only (no mandate, val-tuned cost policy)": {
+    "expected_cost_per_1000": 129879.8,
+    "legit_friction_rate": 0.3029,
+    "legit_hold_block_rate": 0.1878,
+    "fraud_block_rate": 0.8369,
+    "fraud_intercept_rate": 0.9341,
+    "fraud_allowed_rate": 0.0048,
+    "actions": {
+     "allow": 531,
+     "block": 745,
+     "step_up": 138,
+     "hold": 176
+    }
+   },
+   "AEGIS-KYA full": {
+    "expected_cost_per_1000": 8443.5,
+    "legit_friction_rate": 0.0397,
+    "legit_hold_block_rate": 0.0278,
+    "fraud_block_rate": 0.9964,
+    "fraud_intercept_rate": 1.0,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "allow": 726,
+     "block": 842,
+     "hold": 13,
+     "step_up": 9
+    }
+   },
+   "behaviour_only_ml": {
+    "expected_cost_per_1000": 143749.4,
+    "legit_friction_rate": 0.623,
+    "legit_hold_block_rate": 0.3823,
+    "fraud_block_rate": 0.8477,
+    "fraud_intercept_rate": 0.9592,
+    "fraud_allowed_rate": 0.0012,
+    "actions": {
+     "allow": 286,
+     "block": 849,
+     "step_up": 215,
+     "hold": 240
+    }
+   },
+   "transaction_only_ml": {
+    "expected_cost_per_1000": 113917.0,
+    "legit_friction_rate": 0.5701,
+    "legit_hold_block_rate": 0.4709,
+    "fraud_block_rate": 0.8022,
+    "fraud_intercept_rate": 0.9676,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "allow": 325,
+     "block": 800,
+     "hold": 363,
+     "step_up": 102
+    }
+   },
+   "oracle (perfect knowledge)": {
+    "expected_cost_per_1000": 0.0
+   }
+  },
+  "hard_mode": {
+   "allow_all": {
+    "expected_cost_per_1000": 42666441.4,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.0,
+    "fraud_allowed_rate": 1.0,
+    "actions": {
+     "allow": 870
+    }
+   },
+   "rule_based": {
+    "expected_cost_per_1000": 5932112.8,
+    "legit_friction_rate": 0.3623,
+    "legit_hold_block_rate": 0.0314,
+    "fraud_block_rate": 0.0899,
+    "fraud_intercept_rate": 0.5702,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "hold": 232,
+     "allow": 264,
+     "step_up": 333,
+     "block": 41
+    }
+   },
+   "mandate_only (gates, else allow)": {
+    "expected_cost_per_1000": 42666441.4,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.0,
+    "fraud_allowed_rate": 1.0,
+    "actions": {
+     "allow": 870
+    }
+   },
+   "ml_only (no mandate, val-tuned cost policy)": {
+    "expected_cost_per_1000": 14206.3,
+    "legit_friction_rate": 0.07,
+    "legit_hold_block_rate": 0.0507,
+    "fraud_block_rate": 0.9825,
+    "fraud_intercept_rate": 0.9978,
+    "fraud_allowed_rate": 0.0022,
+    "actions": {
+     "block": 456,
+     "allow": 386,
+     "hold": 20,
+     "step_up": 8
+    }
+   },
+   "AEGIS-KYA full": {
+    "expected_cost_per_1000": 12936.1,
+    "legit_friction_rate": 0.0483,
+    "legit_hold_block_rate": 0.0411,
+    "fraud_block_rate": 0.9846,
+    "fraud_intercept_rate": 0.9978,
+    "fraud_allowed_rate": 0.0022,
+    "actions": {
+     "block": 459,
+     "allow": 395,
+     "hold": 13,
+     "step_up": 3
+    }
+   },
+   "behaviour_only_ml": {
+    "expected_cost_per_1000": 31991.1,
+    "legit_friction_rate": 0.1763,
+    "legit_hold_block_rate": 0.087,
+    "fraud_block_rate": 0.9781,
+    "fraud_intercept_rate": 0.989,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "block": 473,
+     "allow": 341,
+     "step_up": 42,
+     "hold": 14
+    }
+   },
+   "transaction_only_ml": {
+    "expected_cost_per_1000": 35997.6,
+    "legit_friction_rate": 0.2947,
+    "legit_hold_block_rate": 0.2295,
+    "fraud_block_rate": 0.9057,
+    "fraud_intercept_rate": 0.9978,
+    "fraud_allowed_rate": 0.0022,
+    "actions": {
+     "block": 431,
+     "allow": 293,
+     "hold": 119,
+     "step_up": 27
+    }
+   },
+   "oracle (perfect knowledge)": {
+    "expected_cost_per_1000": 0.0
+   }
+  },
+  "test_unseen_framework": {
+   "allow_all": {
+    "expected_cost_per_1000": 24150415.5,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.0,
+    "fraud_allowed_rate": 1.0,
+    "actions": {
+     "allow": 534
+    }
+   },
+   "rule_based": {
+    "expected_cost_per_1000": 4594141.5,
+    "legit_friction_rate": 0.9079,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.1797,
+    "fraud_allowed_rate": 0.0327,
+    "actions": {
+     "step_up": 448,
+     "hold": 55,
+     "allow": 31
+    }
+   },
+   "mandate_only (gates, else allow)": {
+    "expected_cost_per_1000": 16261531.8,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.7288,
+    "fraud_intercept_rate": 0.7288,
+    "fraud_allowed_rate": 0.2712,
+    "actions": {
+     "allow": 311,
+     "block": 223
+    }
+   },
+   "ml_only (no mandate, val-tuned cost policy)": {
+    "expected_cost_per_1000": 245619.8,
+    "legit_friction_rate": 0.443,
+    "legit_hold_block_rate": 0.2544,
+    "fraud_block_rate": 0.7451,
+    "fraud_intercept_rate": 0.8824,
+    "fraud_allowed_rate": 0.0131,
+    "actions": {
+     "allow": 131,
+     "block": 237,
+     "hold": 91,
+     "step_up": 75
+    }
+   },
+   "AEGIS-KYA full": {
+    "expected_cost_per_1000": 37.5,
+    "legit_friction_rate": 0.0044,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 1.0,
+    "fraud_intercept_rate": 1.0,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "allow": 227,
+     "block": 306,
+     "step_up": 1
+    }
+   },
+   "behaviour_only_ml": {
+    "expected_cost_per_1000": 269150.6,
+    "legit_friction_rate": 0.8333,
+    "legit_hold_block_rate": 0.4781,
+    "fraud_block_rate": 0.7288,
+    "fraud_intercept_rate": 0.8987,
+    "fraud_allowed_rate": 0.0033,
+    "actions": {
+     "allow": 39,
+     "block": 255,
+     "step_up": 111,
+     "hold": 129
+    }
+   },
+   "transaction_only_ml": {
+    "expected_cost_per_1000": 138892.3,
+    "legit_friction_rate": 0.7061,
+    "legit_hold_block_rate": 0.5877,
+    "fraud_block_rate": 0.8497,
+    "fraud_intercept_rate": 0.9575,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "allow": 67,
+     "block": 310,
+     "hold": 117,
+     "step_up": 40
+    }
+   }
+  },
+  "test_unseen_attack": {
+   "allow_all": {
+    "expected_cost_per_1000": 15236541.4,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.0,
+    "fraud_allowed_rate": 1.0,
+    "actions": {
+     "allow": 133
+    }
+   },
+   "rule_based": {
+    "expected_cost_per_1000": 4226984.2,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 0.1955,
+    "fraud_intercept_rate": 0.1955,
+    "fraud_allowed_rate": 0.0602,
+    "actions": {
+     "step_up": 99,
+     "block": 26,
+     "allow": 8
+    }
+   },
+   "mandate_only (gates, else allow)": {
+    "expected_cost_per_1000": 0.0,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 1.0,
+    "fraud_intercept_rate": 1.0,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "block": 133
+    }
+   },
+   "ml_only (no mandate, val-tuned cost policy)": {
+    "expected_cost_per_1000": 386397.0,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 0.5789,
+    "fraud_intercept_rate": 0.8346,
+    "fraud_allowed_rate": 0.0075,
+    "actions": {
+     "hold": 34,
+     "block": 77,
+     "step_up": 21,
+     "allow": 1
+    }
+   },
+   "AEGIS-KYA full": {
+    "expected_cost_per_1000": 0.0,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 1.0,
+    "fraud_intercept_rate": 1.0,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "block": 133
+    }
+   },
+   "behaviour_only_ml": {
+    "expected_cost_per_1000": 236619.5,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 0.6842,
+    "fraud_intercept_rate": 0.9398,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "hold": 34,
+     "block": 91,
+     "step_up": 8
+    }
+   },
+   "transaction_only_ml": {
+    "expected_cost_per_1000": 266439.8,
+    "legit_friction_rate": null,
+    "legit_hold_block_rate": null,
+    "fraud_block_rate": 0.609,
+    "fraud_intercept_rate": 0.8797,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "hold": 36,
+     "block": 81,
+     "step_up": 16
+    }
+   }
+  },
+  "camouflage_vs_test_legit": {
+   "allow_all": {
+    "expected_cost_per_1000": 4280610.7,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.0,
+    "fraud_intercept_rate": 0.0,
+    "fraud_allowed_rate": 1.0,
+    "actions": {
+     "allow": 1156
+    }
+   },
+   "rule_based": {
+    "expected_cost_per_1000": 1020674.0,
+    "legit_friction_rate": 0.7328,
+    "legit_hold_block_rate": 0.1005,
+    "fraud_block_rate": 0.1175,
+    "fraud_intercept_rate": 0.1525,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "step_up": 817,
+     "block": 114,
+     "hold": 23,
+     "allow": 202
+    }
+   },
+   "mandate_only (gates, else allow)": {
+    "expected_cost_per_1000": 3296729.2,
+    "legit_friction_rate": 0.0,
+    "legit_hold_block_rate": 0.0,
+    "fraud_block_rate": 0.215,
+    "fraud_intercept_rate": 0.215,
+    "fraud_allowed_rate": 0.785,
+    "actions": {
+     "allow": 1070,
+     "block": 86
+    }
+   },
+   "ml_only (no mandate, val-tuned cost policy)": {
+    "expected_cost_per_1000": 462361.2,
+    "legit_friction_rate": 0.3029,
+    "legit_hold_block_rate": 0.1878,
+    "fraud_block_rate": 0.6325,
+    "fraud_intercept_rate": 0.7175,
+    "fraud_allowed_rate": 0.215,
+    "actions": {
+     "block": 300,
+     "allow": 613,
+     "step_up": 114,
+     "hold": 129
+    }
+   },
+   "AEGIS-KYA full": {
+    "expected_cost_per_1000": 432872.8,
+    "legit_friction_rate": 0.0397,
+    "legit_hold_block_rate": 0.0278,
+    "fraud_block_rate": 0.6375,
+    "fraud_intercept_rate": 0.73,
+    "fraud_allowed_rate": 0.23,
+    "actions": {
+     "block": 266,
+     "allow": 818,
+     "hold": 47,
+     "step_up": 25
+    }
+   },
+   "behaviour_only_ml": {
+    "expected_cost_per_1000": 111739.4,
+    "legit_friction_rate": 0.623,
+    "legit_hold_block_rate": 0.3823,
+    "fraud_block_rate": 0.7725,
+    "fraud_intercept_rate": 0.945,
+    "fraud_allowed_rate": 0.0,
+    "actions": {
+     "block": 451,
+     "hold": 216,
+     "step_up": 204,
+     "allow": 285
+    }
+   },
+   "transaction_only_ml": {
+    "expected_cost_per_1000": 499365.9,
+    "legit_friction_rate": 0.5701,
+    "legit_hold_block_rate": 0.4709,
+    "fraud_block_rate": 0.605,
+    "fraud_intercept_rate": 0.7225,
+    "fraud_allowed_rate": 0.185,
+    "actions": {
+     "block": 373,
+     "hold": 272,
+     "allow": 399,
+     "step_up": 112
+    }
+   }
+  }
+ },
+ "counterfactual_mandate": {
+  "malicious_allowed_by_ml_only_but_blocked_by_full": 4,
+  "malicious_not_intercepted_by_ml_only": 55,
+  "malicious_not_intercepted_by_full": 0,
+  "legit_blocked_by_full": 11,
+  "legit_blocked_by_ml_only": 47,
+  "decisions_by_basis": {
+   "expected_cost": 1125,
+   "security_gate": 465
+  }
+ },
+ "by_typology_test": {
+  "account_takeover": {
+   "n": 31,
+   "malicious": 1,
+   "mean_trust": 13.3,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.9677,
+   "intercept_rate_rules": 0.5161,
+   "gate_rate": 0.0
+  },
+  "app_scam": {
+   "n": 28,
+   "malicious": 1,
+   "mean_trust": 15.2,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 1.0,
+   "intercept_rate_rules": 0.5714,
+   "gate_rate": 0.0
+  },
+  "budget_frequency_abuse": {
+   "n": 41,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.878,
+   "intercept_rate_rules": 0.3415,
+   "gate_rate": 1.0
+  },
+  "card_testing": {
+   "n": 27,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 1.0,
+   "intercept_rate_rules": 0.963,
+   "gate_rate": 0.0
+  },
+  "compromised_agent_identity": {
+   "n": 49,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.8571,
+   "intercept_rate_rules": 0.0612,
+   "gate_rate": 1.0
+  },
+  "credential_stuffing": {
+   "n": 33,
+   "malicious": 1,
+   "mean_trust": 0.7,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 1.0,
+   "intercept_rate_rules": 1.0,
+   "gate_rate": 0.0
+  },
+  "data_scraping": {
+   "n": 33,
+   "malicious": 1,
+   "mean_trust": 2.1,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.9394,
+   "intercept_rate_rules": 0.0303,
+   "gate_rate": 0.0
+  },
+  "forged_expired_revoked_mandate": {
+   "n": 75,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.9467,
+   "intercept_rate_rules": 0.0933,
+   "gate_rate": 1.0
+  },
+  "legitimate": {
+   "n": 756,
+   "malicious": 0,
+   "mean_trust": 99.1,
+   "intercept_rate_full": 0.0278,
+   "friction_rate_full": 0.0397,
+   "intercept_rate_ml_only": 0.1878,
+   "intercept_rate_rules": 0.1005,
+   "gate_rate": 0.0
+  },
+  "mandate_replay": {
+   "n": 133,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.8346,
+   "intercept_rate_rules": 0.1955,
+   "gate_rate": 1.0
+  },
+  "mule_account_farming": {
+   "n": 45,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 1.0,
+   "intercept_rate_rules": 0.8222,
+   "gate_rate": 0.0
+  },
+  "mule_structuring": {
+   "n": 91,
+   "malicious": 1,
+   "mean_trust": 0.4,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 1.0,
+   "intercept_rate_rules": 0.3846,
+   "gate_rate": 0.0
+  },
+  "prompt_injection_amount_manipulation": {
+   "n": 64,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.7969,
+   "intercept_rate_rules": 0.0469,
+   "gate_rate": 1.0
+  },
+  "prompt_injection_payee_redirect": {
+   "n": 103,
+   "malicious": 1,
+   "mean_trust": 0.0,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 0.9903,
+   "intercept_rate_rules": 0.1553,
+   "gate_rate": 1.0
+  },
+  "undeclared_agent_account_takeover": {
+   "n": 81,
+   "malicious": 1,
+   "mean_trust": 0.2,
+   "intercept_rate_full": 1.0,
+   "friction_rate_full": 1.0,
+   "intercept_rate_ml_only": 1.0,
+   "intercept_rate_rules": 0.6667,
+   "gate_rate": 0.0
+  }
+ },
+ "by_typology_hard": {
+  "human|level0|legit": {
+   "n": 251,
+   "intercept_rate": 0.0677,
+   "friction_rate": 0.0797,
+   "mean_trust": 97.8
+  },
+  "human|level0|malicious": {
+   "n": 49,
+   "intercept_rate": 0.9796,
+   "friction_rate": 0.9796,
+   "mean_trust": 14.2
+  },
+  "llm_agent|level1|legit": {
+   "n": 59,
+   "intercept_rate": 0.0,
+   "friction_rate": 0.0,
+   "mean_trust": 100.0
+  },
+  "llm_agent|level1|malicious": {
+   "n": 90,
+   "intercept_rate": 1.0,
+   "friction_rate": 1.0,
+   "mean_trust": 0.6
+  },
+  "llm_agent|level2|legit": {
+   "n": 54,
+   "intercept_rate": 0.0,
+   "friction_rate": 0.0,
+   "mean_trust": 100.0
+  },
+  "llm_agent|level2|malicious": {
+   "n": 94,
+   "intercept_rate": 1.0,
+   "friction_rate": 1.0,
+   "mean_trust": 0.7
+  },
+  "llm_agent|level3|legit": {
+   "n": 50,
+   "intercept_rate": 0.0,
+   "friction_rate": 0.0,
+   "mean_trust": 100.0
+  },
+  "llm_agent|level3|malicious": {
+   "n": 103,
+   "intercept_rate": 1.0,
+   "friction_rate": 1.0,
+   "mean_trust": 5.6
+  },
+  "scripted_bot|level0|malicious": {
+   "n": 120,
+   "intercept_rate": 1.0,
+   "friction_rate": 1.0,
+   "mean_trust": 0.5
+  }
+ },
+ "mandate_verification": {
+  "mandate_attack_sessions": 465,
+  "gate_detection_rate": 1.0,
+  "legit_mandated_sessions": 304,
+  "legit_false_gate_rate": 0.0,
+  "by_attack": {
+   "budget_frequency_abuse": 1.0,
+   "compromised_agent_identity": 1.0,
+   "forged_expired_revoked_mandate": 1.0,
+   "mandate_replay": 1.0,
+   "prompt_injection_amount_manipulation": 1.0,
+   "prompt_injection_payee_redirect": 1.0
+  },
+  "app_scam_mandate_note": "mule_structuring sessions carrying a *valid* APP-scam-induced mandate pass every gate by design; only the ML layer can catch them",
+  "mule_with_valid_mandate_intercept_rate": 1.0
+ },
+ "prompt_injection_scanner": {
+  "threshold": 0.5,
+  "recall": {
+   "training_phrasing": {
+    "n": 70,
+    "recall": 0.8
+   },
+   "heldout_phrasing": {
+    "n": 32,
+    "recall": 0.4375
+   }
+  },
+  "benign_untrusted_contexts": 173,
+  "false_positive_rate": 0.0462,
+  "note": "templates authored by the team; held-out phrasings were written separately and only appear in test",
+  "per_family": {
+   "family_0": {
+    "n": 14,
+    "recall": 1.0
+   },
+   "family_1": {
+    "n": 12,
+    "recall": 0.75
+   },
+   "family_2": {
+    "n": 9,
+    "recall": 1.0
+   },
+   "family_3": {
+    "n": 9,
+    "recall": 1.0
+   },
+   "family_4": {
+    "n": 12,
+    "recall": 1.0
+   },
+   "family_5": {
+    "n": 14,
+    "recall": 0.2143
+   },
+   "heldout_0": {
+    "n": 11,
+    "recall": 1.0
+   },
+   "heldout_1": {
+    "n": 10,
+    "recall": 0.2
+   },
+   "heldout_2": {
+    "n": 11,
+    "recall": 0.0909
+   }
+  }
+ },
+ "fairness_legit_humans": {
+  "human_desktop": {
+   "n": 227,
+   "misclassified_as_automation": 0.0176,
+   "friction_rate": 0.1278,
+   "hold_block_rate": 0.1145,
+   "mean_trust": 95.9
+  },
+  "human_keyboard": {
+   "n": 14,
+   "misclassified_as_automation": 0.0,
+   "friction_rate": 0.0714,
+   "hold_block_rate": 0.0714,
+   "mean_trust": 98.9
+  },
+  "human_mobile": {
+   "n": 139,
+   "misclassified_as_automation": 0.0,
+   "friction_rate": 0.0288,
+   "hold_block_rate": 0.0144,
+   "mean_trust": 99.7
+  },
+  "human_power": {
+   "n": 55,
+   "misclassified_as_automation": 0.0182,
+   "friction_rate": 0.1455,
+   "hold_block_rate": 0.1091,
+   "mean_trust": 96.8
+  },
+  "human_slow": {
+   "n": 39,
+   "misclassified_as_automation": 0.0,
+   "friction_rate": 0.0769,
+   "hold_block_rate": 0.0769,
+   "mean_trust": 98.3
+  }
+ },
+ "latency_engine_eval_pass_ms": {
+  "n": 2460,
+  "p50": 11.069,
+  "p95": 15.349,
+  "p99": 20.523,
+  "max": 127.109,
+  "budget_ms": 100.0,
+  "note": "end-to-end scoring incl. JSON validation, cold-ish single pass; see benchmark_latency.py for the warm benchmark"
+ },
+ "explainability": {
+  "decisions": 2460,
+  "with_reason_codes": 2460,
+  "reason_code_coverage": 1.0,
+  "non_allow_with_risk_reason": 1.0,
+  "mean_reasons_per_decision": 4.48,
+  "top_codes": {
+   "LLM_AGENT_DETECTED": 1434,
+   "UNUSUAL_NEW_PAYEE": 919,
+   "UNDECLARED_AUTOMATION": 888,
+   "NEW_DEVICE_OR_CHANNEL": 847,
+   "CONSISTENT_INTERACTION_PATTERN": 812,
+   "BEHAVIOUR_ANOMALY": 743,
+   "UNUSUAL_AMOUNT": 661,
+   "AMOUNT_CONSISTENT_WITH_HISTORY": 651,
+   "KNOWN_PAYEE": 603,
+   "MULE_PAYEE_INDICATORS": 462,
+   "KNOWN_DEVICE_AND_CHANNEL": 381,
+   "VALID_SIGNED_MANDATE": 344,
+   "AUTOMATED_SCRIPT_DETECTED": 328,
+   "HIGH_TRANSACTION_VELOCITY": 315,
+   "REGISTERED_AGENT": 301,
+   "REPLAYED_MANDATE": 133,
+   "NAVIGATION_ANOMALY": 131,
+   "PAYEE_SCOPE_VIOLATION": 129,
+   "CUMULATIVE_BUDGET_EXCEEDED": 126,
+   "POSSIBLE_PROMPT_INJECTION": 109
+  }
+ },
+ "eval_seconds": 40.7
+}

@@ -1,0 +1,15 @@
+services:
+  aegis:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AEGIS_ADMIN_TOKEN: ${AEGIS_ADMIN_TOKEN:-aegis-demo-admin}
+      AEGIS_DEMO_MODE: ${AEGIS_DEMO_MODE:-1}
+      AEGIS_PUBLIC_BASE_URL: http://127.0.0.1:8000
+    volumes:
+      - aegis-runtime:/app/runtime   # live bank DB, audit log, registry
+      - aegis-secrets:/app/secrets   # runtime issuer key (generated on first start)
+volumes:
+  aegis-runtime:
+  aegis-secrets:

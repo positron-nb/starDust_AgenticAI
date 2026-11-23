@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #070d1a;
+  --color-ink-900: #0b1324;
+  --color-ink-850: #0f1a30;
+  --color-ink-800: #13203a;
+  --color-ink-700: #1c2c4c;
+  --color-ink-600: #2a3d63;
+  --color-line: #1f2e4d;
+  --color-muted: #8ea0bf;
+  --color-text: #e6edf7;
+  --color-brand: #38bdf8;
+  --color-brand-2: #818cf8;
+  --color-allow: #34d399;
+  --color-stepup: #fbbf24;
+  --color-hold: #fb923c;
+  --color-block: #f43f5e;
+  --color-human: #60a5fa;
+  --color-bot: #c084fc;
+  --color-agent: #2dd4bf;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body { background: var(--color-ink-950); color: var(--color-text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+.panel { background: linear-gradient(180deg, rgba(19, 32, 58, 0.85), rgba(15, 26, 48, 0.85)); border: 1px solid var(--color-line); border-radius: 14px; }
+.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); font-weight: 600; }
+.mono { font-family: var(--font-mono); }
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #22345a; border-radius: 8px; }
+.grid-bg { background-image: radial-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px); background-size: 22px 22px; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pop { animation: pop 0.35s ease-out both; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(244, 63, 94, 0); } }
+.pulse-block { animation: pulse-ring 1.4s ease-out infinite; }
+
+/* light, customer-facing mock bank */
+.bank { background: #f4f6fb; color: #0f172a; color-scheme: light; }
+.bank .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+.bank input, .bank select { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; width: 100%; color: #0f172a; }
+.bank input:focus, .bank select:focus { outline: 2px solid #2563eb33; border-color: #2563eb; }
+.bank .btn { background: #1d4ed8; color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+.bank .btn:hover { background: #1e40af; }
+.bank .btn-ghost { background: #eef2ff; color: #1e3a8a; border-radius: 10px; padding: 8px 14px; font-weight: 600; }

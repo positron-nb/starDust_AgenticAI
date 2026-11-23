@@ -1,0 +1,15 @@
+# Pinned versions used to produce every reported number (Python 3.11+; tested on 3.12.10, Windows 11).
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.4
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+catboost==1.2.10
+cryptography==50.0.2
+joblib==1.6.0
+httpx==0.28.1
+matplotlib==3.11.2
+pytest==9.2.0

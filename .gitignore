@@ -1,0 +1,18 @@
+# secrets - the runtime issuer signing key and agent keys must never be committed
+backend/secrets/
+agents/.keys/
+.env
+
+# runtime state (live demo bank, audit log, registry copy)
+runtime/
+
+# environments / build output
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+*.log
+results_pipeline.log
+catboost_info/

@@ -1,0 +1,26 @@
+metric,aegis_kya_value,test_set,baseline_value,notes
+Macro-F1 (human/bot/LLM agent),0.9913,"test (n=1590, incl. unseen framework)",binary human/non-human model cannot produce 3 classes,
+Per-class recall - human,0.9965,test,,
+Per-class recall - scripted bot,0.981,test,,
+Per-class recall - LLM agent,0.9954,test,,
+LLM-agent recall on unseen framework (vision_cua),1.0,test_unseen_framework,,
+Hard mode: LLM-agent recall (mimic levels 1-3),0.7378,hard,,reported separately
+Hard mode: non-human recall (mimic levels 1-3),0.7378,hard,,
+Hard mode: human false-positive rate,0.0133,hard,,lower is better
+Hard mode: macro-F1,0.8913,hard,,
+ROC-AUC malicious vs legitimate,0.9998,test,0.6858,baseline = rule-based
+PR-AUC malicious vs legitimate,0.9998,test,0.6363,baseline = rule-based
+ROC-AUC on unseen agent framework,1.0,test_unseen_framework,0.6113,
+PR-AUC on unseen agent framework,1.0,test_unseen_framework,0.6619,
+ROC-AUC on unseen attack (mandate replay) vs all legit,1.0,test,0.6291,
+PR-AUC on unseen attack (mandate replay) vs all legit,1.0,test,0.2007,
+ROC-AUC malicious vs legitimate (hard mode),0.9984,hard,0.9078,
+PR-AUC malicious vs legitimate (hard mode),0.9984,hard,0.8707,
+"Expected cost per 1,000 sessions (INR)",8443.5,test,allow-all 24485490.0; rule-based 3897933.0; ML-only 129879.8,official cost matrix
+"Expected cost per 1,000 sessions, hard mode (INR)",12936.1,hard,allow-all 42666441.4; rule-based 5932112.8,
+p50 scoring latency (ms),11.094,"in-process (no network), 2460 test+hard sessions x 3 passes; LightGBM n_jobs=4",budget 100 ms,
+p95 scoring latency (ms),15.585,"in-process (no network), 2460 test+hard sessions x 3 passes; LightGBM n_jobs=4",budget 100 ms,
+Share of decisions with reason codes,1.0,test + hard,target 1.0,
+ROC-AUC camouflaged fraud vs legitimate,0.8772,camouflage + test legit,0.6384,"stress test, reported separately"
+PR-AUC camouflaged fraud vs legitimate,0.8395,camouflage + test legit,0.4194,stress test
+"Expected cost per 1,000 sessions, camouflaged fraud + legit (INR)",432872.8,camouflage + test legit,allow-all 4280610.7; rule-based 1020674.0; ML-only 462361.2,stress test

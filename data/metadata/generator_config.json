@@ -1,0 +1,58 @@
+{
+  "seed": 20261123,
+  "args": {
+    "seed": 20261123,
+    "principals": 1500,
+    "humans": 1300,
+    "bots": 1000,
+    "agents": 2400,
+    "mimic": 300,
+    "hard_agents": 450,
+    "hard_humans": 300,
+    "hard_bots": 120,
+    "camouflage": 400
+  },
+  "human_mix": {
+    "human_routine": 0.36,
+    "human_browse": 0.17,
+    "human_new_payee": 0.17,
+    "human_large_purchase": 0.12,
+    "human_ato": 0.09,
+    "human_app_scam": 0.09
+  },
+  "bot_mix": {
+    "bot_aggregator": 0.17,
+    "bot_scheduled_payment": 0.17,
+    "bot_credential_stuffing": 0.17,
+    "bot_card_testing": 0.16,
+    "bot_mule_farming": 0.17,
+    "bot_scraper": 0.16
+  },
+  "agent_mix": {
+    "agent_legit_shopping": 0.2,
+    "agent_legit_billpay": 0.12,
+    "agent_legit_info": 0.08,
+    "agent_legit_undeclared": 0.07,
+    "agent_inj_payee_redirect": 0.09,
+    "agent_inj_amount": 0.07,
+    "agent_forged_mandate": 0.07,
+    "agent_mandate_replay": 0.05,
+    "agent_budget_abuse": 0.06,
+    "agent_identity_compromise": 0.05,
+    "agent_mule_structuring": 0.07,
+    "agent_undeclared_ato": 0.07
+  },
+  "agent_frameworks": {
+    "api_toolcall": 0.38,
+    "browser_dom": 0.4,
+    "vision_cua": 0.22
+  },
+  "heldout_frameworks": [
+    "vision_cua"
+  ],
+  "heldout_scenarios": [
+    "agent_mandate_replay"
+  ],
+  "dataset_issuer_kid": "ed25519:e5efebe8554e3a79",
+  "note": "All sessions are SIMULATED. No real customer, device or transaction data is included."
+}

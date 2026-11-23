@@ -1,0 +1,97 @@
+{
+  "n_sessions_main": 5000,
+  "n_sessions_hard": 870,
+  "n_events_main": 476039,
+  "by_split": {
+    "train": 2622,
+    "val": 788,
+    "test": 1590
+  },
+  "by_actor": {
+    "human": 1300,
+    "scripted_bot": 1000,
+    "llm_agent": 2700
+  },
+  "by_actor_split": {
+    "train": {
+      "human": 766,
+      "scripted_bot": 604,
+      "llm_agent": 1252
+    },
+    "val": {
+      "human": 252,
+      "scripted_bot": 186,
+      "llm_agent": 350
+    },
+    "test": {
+      "human": 282,
+      "scripted_bot": 210,
+      "llm_agent": 1098
+    }
+  },
+  "malicious_by_split": {
+    "train": 1225,
+    "val": 359,
+    "test": 834
+  },
+  "by_scenario": {
+    "agent_budget_abuse": 147,
+    "agent_forged_mandate": 179,
+    "agent_identity_compromise": 127,
+    "agent_inj_amount": 164,
+    "agent_inj_payee_redirect": 250,
+    "agent_legit_billpay": 276,
+    "agent_legit_info": 162,
+    "agent_legit_shopping": 462,
+    "agent_legit_undeclared": 282,
+    "agent_mandate_replay": 133,
+    "agent_mule_structuring": 267,
+    "agent_undeclared_ato": 251,
+    "bot_aggregator": 173,
+    "bot_card_testing": 160,
+    "bot_credential_stuffing": 163,
+    "bot_mule_farming": 175,
+    "bot_scheduled_payment": 172,
+    "bot_scraper": 157,
+    "human_app_scam": 130,
+    "human_ato": 115,
+    "human_browse": 226,
+    "human_large_purchase": 152,
+    "human_new_payee": 227,
+    "human_routine": 450
+  },
+  "by_framework": {
+    "api_toolcall": 904,
+    "bot_browser": 205,
+    "bot_browser_stealth": 146,
+    "bot_http": 649,
+    "browser_dom": 962,
+    "human_desktop": 560,
+    "human_keyboard": 72,
+    "human_mobile": 377,
+    "human_power": 195,
+    "human_slow": 96,
+    "humanlike": 300,
+    "vision_cua": 534
+  },
+  "hard_by_actor": {
+    "llm_agent": 450,
+    "human": 300,
+    "scripted_bot": 120
+  },
+  "n_sessions_camouflage": 400,
+  "camouflage_by_scenario": {
+    "agent_mule_structuring": 92,
+    "agent_undeclared_ato": 74,
+    "human_ato": 88,
+    "human_app_scam": 60,
+    "agent_inj_payee_redirect": 86
+  },
+  "hard_by_level": {
+    "3": 153,
+    "1": 149,
+    "2": 148
+  },
+  "real_human_sessions": 0,
+  "simulated_human_sessions": 1300
+}
