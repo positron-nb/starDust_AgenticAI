@@ -76,6 +76,42 @@ class MandateConstraints(BaseModel):
     budget_total: float
     max_occurrences: int = Field(..., ge=1)
     frequency_window_s: int = Field(..., ge=60)
+    # When true, every merchant payment under this mandate must carry a checkout
+    # signed by the merchant, and the payment must match it exactly (AP2 Checkout
+    # Mandate analogue).  Omitted (None) on mandates issued before this field existed.
+    require_checkout: Optional[bool] = None
+
+
+class CheckoutItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(..., max_length=120)
+    quantity: int = Field(1, ge=1, le=1000)
+    unit_price: float = Field(..., ge=0)
+
+
+class Checkout(BaseModel):
+    """Cart / checkout as signed by the merchant's own backend (not the web page)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    checkout_id: str = Field(..., max_length=128)
+    merchant_id: str = Field(..., max_length=128)
+    items: list[CheckoutItem] = Field(..., min_length=1, max_length=50)
+    total: float = Field(..., ge=0)
+    currency: str = "INR"
+    created_at: int
+    expires_at: int
+    nonce: str = Field(..., max_length=128)
+
+
+class SignedCheckout(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    checkout: Checkout
+    alg: Literal["Ed25519"] = "Ed25519"
+    kid: str = Field(..., max_length=128)
+    signature: str = Field(..., max_length=256)
 
 
 class Mandate(BaseModel):
@@ -122,6 +158,7 @@ class AgentProof(BaseModel):
     nonce: str = Field(..., max_length=128)
     created_at: int
     signature: str = Field(..., max_length=256)
+    checkout_hash: Optional[str] = Field(None, max_length=64)  # sha256 of the canonical signed checkout
 
 
 class TransactionInfo(BaseModel):
@@ -140,6 +177,7 @@ class TransactionInfo(BaseModel):
     payee_fan_in_7d: Optional[int] = Field(None, ge=0)
     mandate: Optional[SignedMandate] = None
     agent_proof: Optional[AgentProof] = None
+    checkout: Optional[SignedCheckout] = None
 
 
 class AgentContext(BaseModel):

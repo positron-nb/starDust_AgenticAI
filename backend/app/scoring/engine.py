@@ -34,7 +34,7 @@ from . import reasons as R
 DELEGATION_CODES = {"issuer_untrusted", "signature_invalid", "delegation_invalid", "agent_revoked", "agent_identity_mismatch",
                     "agent_proof_invalid", "not_yet_valid", "expired", "revoked", "replayed"}
 SCOPE_CODES = {"action_not_permitted", "payee_scope_violation", "currency_mismatch", "amount_limit_exceeded",
-               "budget_exceeded", "frequency_exceeded"}
+               "budget_exceeded", "frequency_exceeded", "checkout_missing", "checkout_invalid", "checkout_mismatch"}
 
 
 class ScoringEngine:
@@ -151,7 +151,8 @@ class ScoringEngine:
                      "frequency_exceeded": "frequency", "replayed": "replay_nonce", "agent_identity_mismatch": "agent_proof_signature",
                      "agent_proof_invalid": "agent_proof_binding", "revoked": "revocation", "action_not_permitted": "action_scope",
                      "delegation_invalid": "delegation", "agent_revoked": "agent_status", "currency_mismatch": "currency",
-                     "not_yet_valid": "not_before"}
+                     "not_yet_valid": "not_before", "checkout_missing": "checkout_present",
+                     "checkout_invalid": "checkout_signature", "checkout_mismatch": "checkout_match"}
         for g in sorted(gate_codes, key=lambda v: R.SEVERITY_RANK[R.CATALOGUE[R.GATE_TO_CODE[v]][0]]):
             det = details.get(check_for.get(g, ""), "") or details.get("replay_txn", "") or details.get("declared_identity", "")
             add(R.GATE_TO_CODE[g], {"check": g, "detail": det})
@@ -161,7 +162,8 @@ class ScoringEngine:
         markers = inj_score is not None and inj_score == inj_score and inj_score >= 0.5
         # deviation = a payee-level departure from the mandate after reading untrusted content
         deviated = row.get("inj_deviation_after_untrusted") == 1.0 or (
-            mv.present and bool(set(gate_codes) & {"payee_scope_violation", "action_not_permitted"}) and row.get("ctx_n_untrusted", 0) > 0)
+            mv.present and bool(set(gate_codes) & {"payee_scope_violation", "action_not_permitted", "checkout_mismatch"})
+            and row.get("ctx_n_untrusted", 0) > 0)
         if markers or deviated:
             ev = {"injection_score": round(float(inj_score), 3) if markers else None, "categories": ex.scan.categories,
                   "snippet": ex.scan.snippet, "deviation_after_untrusted_content": bool(deviated)}

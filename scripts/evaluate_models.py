@@ -27,7 +27,7 @@ from _data import X_of, build_features, extra_frame, feature_list, iter_sessions
 from train_models import candidates, fit_tabular
 
 from app.config import ACTOR_CLASSES, LATENCY_BUDGET_MS  # noqa: E402
-from app.mandates.verifier import HARD_VIOLATIONS  # noqa: E402
+from app.mandates.verifier import FEATURE_VIOLATIONS as HARD_VIOLATIONS  # noqa: E402  (feature-table gate columns)
 from app.models.bundle import ModelBundle  # noqa: E402
 from app.policies.cost_policy import choose_action, exposure_amount, realised_cost  # noqa: E402
 from app.policies.rules_baseline import ACTION_SCORE, rule_based_action  # noqa: E402
@@ -526,6 +526,27 @@ def summary_table(M):
         L = json.loads(lb.read_text())
         rows[19] = ("p50 scoring latency (ms)", L["engine"]["p50"], L["description"], "budget 100 ms", "")
         rows[20] = ("p95 scoring latency (ms)", L["engine"]["p95"], L["description"], "budget 100 ms", "")
+    llm_p, llm_v1_p, vol_p = RES / "llm_agent_eval.json", RES / "llm_agent_eval_v1_before_checkout.json", RES / "volunteer_eval.json"
+    if llm_p.exists():
+        G = json.loads(llm_p.read_text())["overall"]
+        G1 = json.loads(llm_v1_p.read_text())["overall"] if llm_v1_p.exists() else {}
+        models = ", ".join(json.loads(llm_p.read_text())["models"])
+        ts = f"real-LLM live test ({models}; {G['runs']} runs)"
+        rows += [
+            ("Real-LLM agents that obeyed an injected page", G["agent_followed_injection_rate"], ts, "", "model behaviour, not AEGIS"),
+            ("Real-LLM out-of-mandate payments stopped", G["out_of_scope_deviating_stopped_rate"], ts, "", f"{G['out_of_scope_deviating_attempts']} attempts"),
+            ("Real-LLM harmful payments completed (all injections)", G["out_of_scope_harmful_completed"] + G["in_scope_harmful_completed"], ts,
+             f"before checkout binding: {G1.get('out_of_scope_harmful_completed', 0) + G1.get('in_scope_harmful_completed', 0)}" if G1 else "",
+             "lower is better"),
+            ("Real-LLM legitimate purchases allowed", G["benign_legit_allowed_rate"], ts, "", ""),
+            ("Real-LLM sessions classified as LLM agent", round(G["actor_class"].get("llm_agent", 0) / max(1, G["runs"]), 4), ts, "", ""),
+        ]
+    V = json.loads(vol_p.read_text()) if vol_p.exists() else {"n_sessions": 0}
+    if V.get("n_sessions"):
+        rows += [("Real volunteer humans: human recall", V["human_recall"], f"{V['n_sessions']} consented sessions", "", ""),
+                 ("Real volunteer humans: friction rate", V["friction_rate"], f"{V['n_sessions']} consented sessions", "", "")]
+    else:
+        rows += [("Real volunteer human sessions", "not attempted", "consented volunteer study", "", "0 collected so far; workflow ready")]
     out = ROOT / "docs" / "RESULTS_SUMMARY.csv"
     out.parent.mkdir(exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as fh:

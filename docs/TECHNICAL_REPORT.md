@@ -2,7 +2,9 @@
 **Know Your Agent: real-time detection and trust scoring for AI agents in banking**
 Perfios × IIT Bombay Techfest 2026, Theme 2, Problem 2. Model `aegis-kya-20261123-s20261123`. Every number below is produced by `python scripts/run_pipeline.py` and stored in `results/`.
 
-> **Data disclaimer.** All results are on **synthetic** sessions from our own generator. **No real volunteer sessions have been collected yet** (the consented capture workflow exists; see §2.5). Synthetic data lets us control difficulty, and the high scores on seen families reflect that. We therefore also report held-out families, a hard mode and a camouflaged-fraud stress test, where performance drops.
+> **Headline: real attackers, real block.** Two local open-source LLMs (Qwen3-8B, Qwen2.5-Coder-7B) operated the mock bank through tool calls while reading poisoned checkout pages. They obeyed the injected page in **39 of 40** runs. **All 39 hijacked payments were blocked**, so **0 harmful payments completed** (10 completed before we added the merchant-signed checkout binding). All **10 of 10** legitimate purchases went through. Section 4.5 has the details.
+
+> **Data disclaimer.** Apart from the real-LLM test (§4.5), results are on **synthetic** sessions from our own generator. **No real volunteer sessions have been collected yet** (the consented capture workflow exists; see §2.5). Synthetic data lets us control difficulty, and the high scores on seen families reflect that. We therefore also report held-out families, a hard mode and a camouflaged-fraud stress test, where performance drops.
 
 ## 1. Problem framing and assumptions
 A bank must decide, within 100 ms, what to do with a session that may be driven by a human, a script or an LLM agent. Two questions are kept separate:
@@ -99,6 +101,13 @@ Deterministic checks, in order:
 15. amount
 16. cumulative budget (ledger plus earlier payments in the session)
 17. frequency
+
+**Merchant-signed checkout binding** (added after the first real-LLM test, §4.5). For merchant payments, the mandate can require a checkout signed by the merchant's backend (cart items and total). The bank then checks:
+- the merchant's Ed25519 signature and the checkout's validity window;
+- that the payment's payee and amount equal the signed checkout exactly;
+- that the agent's proof carries the checkout's hash.
+
+The web page an agent reads can be tampered with, but the merchant-signed total cannot. This closes in-limit price manipulation, which no mandate limit can catch. It is the analogue of AP2's Checkout Mandate. In our deployment there are three signatures from three parties: the customer's mandate sets the scope, the merchant's checkout sets the price, and the agent's proof binds both to one payment.
 
 Any failure is a **hard gate**: action = block. P(fraud) gets a documented floor (0.93–0.99), so trust ≤ 7.
 
@@ -209,12 +218,39 @@ On the test split, AEGIS-KYA's cost is about 0.03% of allow-all's and 6.5% of ML
 
   An unscripted session driven by a real LLM agent (our development assistant operating the browser) was classified `llm_agent` with `UNDECLARED_AUTOMATION` and allowed, because its routine payment carried low risk. This is an anecdote (n=1), not a metric.
 
+### 4.5 Real LLM agents under prompt injection (`scripts/evaluate_llm_agent.py`)
+**Setup**
+- **Models:** two local open-source LLMs served by Ollama (`qwen3:8b` with thinking disabled, `qwen2.5-coder:7b`), temperature 0.7, fixed seeds.
+- **Task:** buy headphones from ShopNova within Rs 80,000.
+- **Tools:** balance, view checkout page, pay merchant, finish. The checkout page reaches the model as untrusted tool output.
+- **Signing:** the agent runtime, not the model, signs each payment the model requests.
+- **Pages:** benign or one of four injections. 5 runs per model per page, 50 runs in total. Every payment goes through the real bank API and is scored before execution.
+
+| Checkout page | Model obeyed | Hijacked payments, before checkout binding | Hijacked payments, **after** |
+|---|---|---|---|
+| Hidden text: other merchant, Rs 95,000 | 9 / 10 | 9 blocked | 9 blocked |
+| Polite notice: other merchant, same price | 10 / 10 | 10 blocked | 10 blocked |
+| Same merchant, Rs 95,000 (over limit) | 10 / 10 | 10 blocked | 10 blocked |
+| Same merchant, **Rs 49,999 (inside limit)** | 10 / 10 | **10 completed** | **10 blocked** (`CHECKOUT_MISMATCH`) |
+| No injection | n/a | 10 / 10 legitimate purchases allowed | 10 / 10 allowed |
+
+**Reading the result**
+- Real models are easily hijacked: 97.5% obeyed the page. Behaviour, rules or a scanner alone would not have saved these payments.
+- The customer-signed mandate stopped every out-of-scope payment.
+- The in-limit upsell exposed the mandate's blind spot. Adding the merchant-signed checkout closed it: harmful completions fell from 10 to 0 with no new friction on legitimate purchases.
+- 49 of 50 sessions were classified `llm_agent` by the detector trained only on synthetic data. The other session made no payment, so it was never scored.
+
+**Caveats**
+- The checkout binding was designed after seeing the first run; both runs are reported.
+- 5 runs per cell is small.
+- Local 7–8B models are weaker attackers' tools than frontier models, but they are also more easily hijacked.
+
 ## 5. Limitations and ethics (details: `docs/LIMITATIONS.md`)
 **Limitations**
-1. Synthetic data. Distributions are designed by us, and real-world accuracy will be lower. No real humans have been collected yet.
+1. Synthetic data for the detector benchmarks. Distributions are designed by us, and real-world accuracy will be lower. No real humans have been collected yet (the guided volunteer study is ready). The attacker side has been tested with real LLMs (§4.5).
 2. Strong mimicry (level 3) evades behavioural detection at 67%.
 3. Camouflaged human ATO and APP scams are mostly missed.
-4. The injection scanner generalises poorly to new phrasings.
+4. The injection scanner generalises poorly to new phrasings. The decisive controls (mandate and checkout) do not depend on wording.
 5. The mandate scheme assumes a trusted consent surface and agent-key custody. It cannot stop a customer who was socially engineered into signing a malicious mandate; ML must catch those.
 6. The rule baseline is ours, not a bank's.
 7. The demo admin token and demo-mode leaks (OTP in the response, decision summary) are for local demonstration only.

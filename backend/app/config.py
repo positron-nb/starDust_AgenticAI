@@ -62,6 +62,9 @@ GATE_FRAUD_FLOOR = {
     "not_yet_valid": 0.93,
     "delegation_invalid": 0.97,
     "agent_revoked": 0.98,
+    "checkout_missing": 0.93,
+    "checkout_invalid": 0.97,
+    "checkout_mismatch": 0.96,
 }
 
 # Latency budget from the problem statement.

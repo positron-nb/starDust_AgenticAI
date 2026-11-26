@@ -25,6 +25,7 @@
 - **Malicious ROC-AUC (full pipeline):** 0.9998 on test, 1.000 on the unseen framework and unseen attack, 0.998 in hard mode, and **0.877 on camouflaged fraud**.
 - **Calibration** (test): Brier 0.0051, ECE 0.003. This is in-distribution only; calibration under real-world shift is unknown.
 - **Latency:** p50 11.1 ms, p95 15.6 ms on a laptop CPU.
+- **Real-LLM attack test:** two local open-source LLMs obeyed poisoned pages in 39 of 40 runs; all 39 hijacked payments were blocked (0 harmful); 10 of 10 legitimate purchases were allowed; 49 of 50 sessions were classified `llm_agent`.
 
 **Fairness.** The rate of legitimate humans flagged as automation is 0–1.8% across desktop, mobile, keyboard-only/assistive, slow and power-user personas; mobile and keyboard-only users are at 0%. Measured on simulated personas only.
 

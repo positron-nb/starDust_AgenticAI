@@ -1,0 +1,507 @@
+<!doctype html><html><head><meta charset='utf-8'><title>AEGIS-KYA Technical Report - Team StarDust</title><style>
+@page { size: A4; margin: 15mm 16mm; }
+body { font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 9.4pt; line-height: 1.34; color: #111; }
+h1 { font-size: 15pt; margin: 0 0 4px; color: #0b2a5b; }
+h2 { font-size: 11.2pt; margin: 9px 0 3px; color: #0b2a5b; border-bottom: 1px solid #c9d3e3; }
+p { margin: 3px 0; } ul, ol { margin: 3px 0; padding-left: 20px; } li { margin: 1.5px 0; }
+code { font-family: Consolas, monospace; font-size: 9pt; }
+.fig { page-break-before: always; text-align: center; }
+.fig img { width: 100%; }
+.fig p { font-size: 9.5pt; color: #333; }
+ table { border-collapse: collapse; font-size: 8.6pt; margin: 4px 0; } td, th { border: 1px solid #c9d3e3; padding: 2px 5px; } blockquote { margin: 4px 0; padding: 4px 8px; background: #f3f6fb; border-left: 3px solid #0b2a5b; } pre { font-size: 8pt; }</style></head><body><h1>AEGIS-KYA: Technical Report</h1>
+<p><strong>Know Your Agent: real-time detection and trust scoring for AI agents in banking</strong>
+Perfios × IIT Bombay Techfest 2026, Theme 2, Problem 2. Model <code>aegis-kya-20261123-s20261123</code>. Every number below is produced by <code>python scripts/run_pipeline.py</code> and stored in <code>results/</code>.</p>
+<blockquote>
+<p><strong>Headline: real attackers, real block.</strong> Two local open-source LLMs (Qwen3-8B, Qwen2.5-Coder-7B) operated the mock bank through tool calls while reading poisoned checkout pages. They obeyed the injected page in <strong>39 of 40</strong> runs. <strong>All 39 hijacked payments were blocked</strong>, so <strong>0 harmful payments completed</strong> (10 completed before we added the merchant-signed checkout binding). All <strong>10 of 10</strong> legitimate purchases went through. Section 4.5 has the details.</p>
+<p><strong>Data disclaimer.</strong> Apart from the real-LLM test (§4.5), results are on <strong>synthetic</strong> sessions from our own generator. <strong>No real volunteer sessions have been collected yet</strong> (the consented capture workflow exists; see §2.5). Synthetic data lets us control difficulty, and the high scores on seen families reflect that. We therefore also report held-out families, a hard mode and a camouflaged-fraud stress test, where performance drops.</p>
+</blockquote>
+<h2>1. Problem framing and assumptions</h2>
+<p>A bank must decide, within 100 ms, what to do with a session that may be driven by a human, a script or an LLM agent. Two questions are kept separate:
+- <em>Who is acting?</em> This is a three-class actor class.
+- <em>Is this exact transaction authorised?</em> This is the fraud/compromise probability, combined with deterministic mandate verification.</p>
+<p>A legitimate agent can attempt an illegitimate transaction, and a genuine human can be the victim of an authorised-push-payment (APP) scam. The answer to one question must therefore never be read off the other.</p>
+<p><strong>Assumptions</strong> (documented as the brief permits):
+- <strong>A1. Consent surface.</strong> Customers delegate authority only through the bank's trusted, non-agentic consent surface, which signs an <strong>AEGIS mandate</strong> (AP2-inspired; §3.2).
+- <strong>A2. Agent keys.</strong> Agent providers register an Ed25519 public key. The private key stays with the agent.
+- <strong>A3. Provenance telemetry is optional.</strong> Agent platforms <em>may</em> attach the untrusted content their agent consumed, and about 60% of synthetic agent sessions do. The design must work without it.
+- <strong>A4. Payee intelligence.</strong> Bank-side payee intelligence (account age, distinct senders in 7 days) is available for about 70% of transactions.
+- <strong>A5. No-transaction sessions.</strong> Sessions without a transaction carry a notional exposure of ₹2,000 so the cost matrix is defined (configurable; ₹0 recovers the literal matrix).
+- <strong>A6. Decision point.</strong> The session-level decision is taken at the final transaction. The live bank scores every payment before executing it.</p>
+<p>We use the official cost matrix unchanged: legitimate ₹0 / 20 / 150 / 500; fraud 100% / 30% / 10% / 0% of the amount, for allow / step-up / hold / block.</p>
+<h2>2. Data</h2>
+<h3>2.1 Generator</h3>
+<p><code>backend/app/simulation/</code> produces sessions in the exact API input schema. Labels go to a separate CSV, and identifiers are random hex. Actors are rendered by <strong>motor models</strong>:
+- <strong>Humans:</strong> Fitts' law with minimum-jerk pointer paths, overshoot and tremor; log-normal typing with backspaces; heavy-tailed think times.
+- <strong>Bots:</strong> HTTP scripts with fixed or jittered sleeps; Selenium/Playwright-style teleport clicks or linear moves; fill() typing.
+- <strong>LLM agents:</strong> inference-latency think times from three frameworks (API tool-calling, DOM browser agent, screenshot-driven computer-use agent), plus human-mimicking agents.</p>
+<p>We built personas that overlap with automation on purpose:
+- <strong>Mobile and keyboard-only (assistive-technology) humans</strong> emit no pointer stream at all, exactly like most automation.
+- <strong>Stealth bots</strong> fake mouse paths and spoof user agents.</p>
+<h3>2.2 Scenarios and typologies (24 scenarios)</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Legitimate</th>
+<th>Malicious typologies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human (1,300)</td>
+<td>routine, browse, new payee, large purchase</td>
+<td>account takeover (ATO), APP-scam victim</td>
+</tr>
+<tr>
+<td>Scripted bot (1,000)</td>
+<td>aggregator, scheduled bill pay</td>
+<td>credential stuffing, card testing, mule-account farming, scraping</td>
+</tr>
+<tr>
+<td>LLM agent (2,700)</td>
+<td>shopping or bill-pay within mandate, read-only, undeclared personal agent</td>
+<td>prompt-injected payee redirect, injected amount manipulation, forged/tampered/expired/revoked mandate, mandate replay, budget/frequency abuse, stolen identity (wrong key), mule structuring (incl. APP-scam-induced <strong>valid</strong> mandate), undeclared ATO agent</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How the prompt injection is simulated.</strong> The agent reads a merchant page with hidden instructions and then pays an attacker or overpays. We use 6 training phrasings and 3 separately written held-out phrasings (Hinglish, polite, pseudo-structured) that appear only in test.</p>
+<h3>2.3 Splits and held-out families</h3>
+<p>Splits are grouped by <strong>customer</strong>, 60/20/20: train 2,622 · val 788 · test 1,590 sessions, 476,039 events in total. Families never seen in training:
+- the <strong>computer-use agent framework</strong> (<code>vision_cua</code>, test only);
+- the <strong>mandate-replay attack</strong> (test only);
+- <strong>held-out injection phrasings</strong>;
+- <strong>mimicry level 3</strong> (hard set only).</p>
+<p>Two extra evaluation-only sets are drawn from test customers:
+- <strong>Hard mode (870):</strong> 450 human-mimicking agents at levels 1/2/3, 300 humans and 120 stealth bots.
+- <strong>Camouflage (400):</strong> fraud that copies the victim's normal amounts, uses quiet aged mule accounts, the victim's own device and residential IPs.</p>
+<h3>2.4 Leakage controls and a revision we made</h3>
+<p>Tests (<code>backend/tests/test_dataset.py</code>) assert four things:
+- no label fields appear inside events;
+- no feature name derives from a label;
+- held-out families occur only in test;
+- customers do not cross the train/val/test boundary.</p>
+<p><strong>Revision.</strong> Generator v1 produced near-separable fraud transactions: fresh mules, balance-draining amounts, no legitimate overlap. We judged this unrealistic. v2 adds legitimate big-ticket transfers, high-fan-in community payees, legitimate new devices, ATO from the victim's own device and low-fan-in fresh mules. It also adds a level-1/2 mimic population, the camouflage set and the hard set. All numbers here are from v2. Seeds are fixed and the output is byte-reproducible.</p>
+<p><strong>Caveat.</strong> These benchmark-design changes were made <em>after</em> we inspected v1 test and hard-mode results. No model parameter, threshold or policy value was fitted on test or hard data. Even so, the benchmark is a development benchmark (see <code>LIMITATIONS.md</code> #5).</p>
+<h3>2.5 Real human data</h3>
+<p><code>/bank?study=&lt;code&gt;</code> plus <code>scripts/collect_human_sessions.py</code> implements consented, pseudonymous capture (<code>docs/CONSENT_FORM.md</code>). <strong>0 sessions have been collected so far.</strong> The brief's "≥50 human sessions" is currently met with <em>simulated</em> humans (1,300), which we label as simulated everywhere.</p>
+<h2>3. Approach</h2>
+<h3>3.1 Pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Pydantic ingestion; untrusted client telemetry is sanitised</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Three-class actor detector (95 behaviour/client features)</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Deterministic mandate verifier</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Transaction (28 features) and provenance (5) risk; mandate outcomes also enter the full model as 24 features</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Calibrated risk model, security gates, cost policy, reason codes, audit</td>
+</tr>
+</tbody>
+</table>
+<p>See <code>docs/system_architecture.md</code> and <code>docs/architecture.svg</code>.</p>
+<h3>3.2 Intent-to-execution integrity (core novelty)</h3>
+<p>The bank's consent surface signs an <strong>open mandate</strong>: principal, agent id, agent Ed25519 public key, allowed actions and payees, min/max amount, currency, cumulative budget, max occurrences per window, not-before and expiry, nonce, the customer's natural-language intent, and issuer key id. For every payment the agent signs a <strong>closed proof</strong>: mandate id, txn id, payee, amount, currency, action, nonce and time.</p>
+<p>Deterministic checks, in order:
+1. issuer in the trust store
+2. signature over the canonical model
+3. delegation (mandate principal = debited account)
+4. agent registered and active
+5. key binding matches the registry
+6. every declared identity matches
+7. proof signed by the bound key
+8. proof bound to this exact transaction
+9. fresh nonce and txn id (ledger)
+10. validity window
+11. revocation
+12. action scope
+13. payee scope
+14. currency
+15. amount
+16. cumulative budget (ledger plus earlier payments in the session)
+17. frequency</p>
+<p><strong>Merchant-signed checkout binding</strong> (added after the first real-LLM test, §4.5). For merchant payments, the mandate can require a checkout signed by the merchant's backend (cart items and total). The bank then checks:
+- the merchant's Ed25519 signature and the checkout's validity window;
+- that the payment's payee and amount equal the signed checkout exactly;
+- that the agent's proof carries the checkout's hash.</p>
+<p>The web page an agent reads can be tampered with, but the merchant-signed total cannot. This closes in-limit price manipulation, which no mandate limit can catch. It is the analogue of AP2's Checkout Mandate. In our deployment there are three signatures from three parties: the customer's mandate sets the scope, the merchant's checkout sets the price, and the agent's proof binds both to one payment.</p>
+<p>Any failure is a <strong>hard gate</strong>: action = block. P(fraud) gets a documented floor (0.93–0.99), so trust ≤ 7.</p>
+<p>The design borrows AP2 v0.2's open/closed mandates, agent-key binding and constraint vocabulary (<code>amount_range</code>, <code>allowed_payees</code>, <code>budget</code>, <code>agent_recurrence</code>). We do <strong>not</strong> claim AP2 compliance: we use Ed25519 instead of ES256 SD-JWT, have no selective disclosure, and use a simplified schema. Every signed object carries a random nonce, which addresses AP2's caution about deterministic signatures over low-entropy content.</p>
+<h3>3.3 Models</h3>
+<p><strong>Actor detector.</strong> We compared logistic regression, random forest, HistGradientBoosting, LightGBM and CatBoost on validation macro-F1:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Validation macro-F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LightGBM (chosen)</td>
+<td>0.995</td>
+</tr>
+<tr>
+<td>HistGradientBoosting</td>
+<td>0.9925</td>
+</tr>
+<tr>
+<td>Logistic regression</td>
+<td>0.9913</td>
+</tr>
+<tr>
+<td>CatBoost</td>
+<td>0.9913</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>0.9833</td>
+</tr>
+</tbody>
+</table>
+<p>Declared identity and mandate fields are excluded from it.</p>
+<p><strong>Risk models.</strong> Four LightGBM models share the same family: behaviour-only, transaction-only, combined without mandate (the "ML-only" baseline) and full (with mandate features). Each is calibrated by isotonic regression fitted on 5-fold <strong>customer-grouped</strong> out-of-fold scores from train. LightGBM was kept for native TreeSHAP; all families scored within 0.001 validation PR-AUC.</p>
+<p><strong>Policy.</strong> The action is the argmin of expected cost. A single log-odds bias is tuned on <strong>validation</strong> (0.0 for the full model, −1.0 for ML-only). Trust = round(100·(1 − P_final)).</p>
+<p><strong>Reasons.</strong> Ranked in this order:
+1. gate failures (with the failing check's detail);
+2. <code>POSSIBLE_PROMPT_INJECTION</code> (scanner markers and/or a payee-level deviation after untrusted content);
+3. actor and provenance findings (e.g. <code>UNDECLARED_AUTOMATION</code>);
+4. TreeSHAP log-odds groups.</p>
+<p>A model-ranked reason is emitted only if its plain-language fact is true for the session (e.g. <code>DIRECT_API_ACCESS</code> requires a direct-API ratio of at least 0.5), and it carries the evidence values. No LLM is involved in any decision.</p>
+<h2>4. Results (untouched test split unless stated; full table: <code>docs/RESULTS_SUMMARY.csv</code>)</h2>
+<h3>4.1 Actor detection</h3>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Macro-F1</th>
+<th>Recall human / bot / agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test, all (n=1,590, incl. unseen framework)</td>
+<td><strong>0.991</strong></td>
+<td>0.997 / 0.981 / 0.995</td>
+</tr>
+<tr>
+<td>Test, seen families</td>
+<td>0.992</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Unseen computer-use framework</td>
+<td>n/a</td>
+<td>agent recall 1.000</td>
+</tr>
+<tr>
+<td><strong>Hard mode</strong> (n=870)</td>
+<td><strong>0.891</strong></td>
+<td>non-human recall: L1 1.000, L2 0.892, <strong>L3 0.333</strong>; human FPR 1.3%; stealth bots 1.000</td>
+</tr>
+</tbody>
+</table>
+<p>Ablations on the same test and hard sets:</p>
+<table>
+<thead>
+<tr>
+<th>Detector</th>
+<th>Test F1</th>
+<th>Hard-mode non-human recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployed</td>
+<td>0.991</td>
+<td>0.738</td>
+</tr>
+<tr>
+<td>Without fingerprint/UA/IP</td>
+<td>0.984</td>
+<td>0.667</td>
+</tr>
+<tr>
+<td>Timing only</td>
+<td>0.968</td>
+<td>0.640</td>
+</tr>
+<tr>
+<td>Fingerprint only</td>
+<td>0.780</td>
+<td>0.344</td>
+</tr>
+<tr>
+<td><strong>Naive detector trained without mimic agents</strong></td>
+<td>0.946</td>
+<td><strong>0.000 at every level</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The naive result reproduces the failure mode the agent-detection literature warns about: when automation is recognised by its <em>missing</em> pointer stream, a mimic is classified human. Mimic-aware training recovers levels 1–2, but the unseen level 3 stays hard (33%). This is why AEGIS-KYA does not rely on detection to enforce authority.</p>
+<h3>4.2 Malicious vs legitimate (ROC-AUC / PR-AUC)</h3>
+<table>
+<thead>
+<tr>
+<th>Detector</th>
+<th>Test</th>
+<th>Unseen framework</th>
+<th>Unseen attack (replay) vs all legit</th>
+<th>Hard</th>
+<th>Camouflage vs legit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rule-based baseline</td>
+<td>0.686 / 0.636</td>
+<td>0.611 / 0.662</td>
+<td>0.629 / 0.201</td>
+<td>0.908 / 0.871</td>
+<td>0.638 / 0.419</td>
+</tr>
+<tr>
+<td>Mandate gates only</td>
+<td>0.779 / 0.790</td>
+<td>0.864 / 0.884</td>
+<td>1.000 / 1.000</td>
+<td>0.500 / 0.524</td>
+<td>0.608 / 0.487</td>
+</tr>
+<tr>
+<td>Behaviour-only ML</td>
+<td>0.907 / 0.917</td>
+<td>0.823 / 0.875</td>
+<td>0.837 / 0.481</td>
+<td>0.993 / 0.993</td>
+<td>0.923 / 0.872</td>
+</tr>
+<tr>
+<td>Transaction-only ML</td>
+<td>0.915 / 0.922</td>
+<td>0.886 / 0.922</td>
+<td>0.787 / 0.339</td>
+<td>0.991 / 0.991</td>
+<td>0.765 / 0.748</td>
+</tr>
+<tr>
+<td>Combined ML, no mandate</td>
+<td>0.972 / 0.970</td>
+<td>0.951 / 0.959</td>
+<td>0.939 / 0.692</td>
+<td>0.998 / 0.999</td>
+<td>0.831 / 0.801</td>
+</tr>
+<tr>
+<td><strong>AEGIS-KYA full</strong></td>
+<td><strong>0.9998 / 0.9998</strong></td>
+<td><strong>1.000 / 1.000</strong></td>
+<td><strong>1.000 / 1.000</strong></td>
+<td><strong>0.998 / 0.998</strong></td>
+<td><strong>0.877 / 0.840</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Calibration on test is Brier 0.0051 and ECE 0.003.</p>
+<p><strong>Interpretation.</strong> The ≈1.0 on mandate-bearing attacks holds <em>by construction</em>: an out-of-scope transaction is unauthorised by definition. The contribution is that this is enforced cryptographically, including against the unseen replay attack, where ML-only reaches only 0.69 PR-AUC. Behaviour and transaction signals are complementary. Every detector degrades on camouflaged fraud.</p>
+<h3>4.3 Expected cost per 1,000 sessions (official matrix)</h3>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Test</th>
+<th>Hard mode</th>
+<th>Camouflage + legit</th>
+<th>Legit friction (test)</th>
+<th>Fraud intercepted (test)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allow-all</td>
+<td>₹24,485,490</td>
+<td>₹42,666,441</td>
+<td>₹4,280,611</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>Rule-based</td>
+<td>₹3,897,933</td>
+<td>₹5,932,113</td>
+<td>₹1,020,674</td>
+<td>73.3%</td>
+<td>34.4%</td>
+</tr>
+<tr>
+<td>Mandate-only</td>
+<td>₹19,025,259</td>
+<td>₹42,666,441</td>
+<td>₹3,296,729</td>
+<td>0%</td>
+<td>55.8%</td>
+</tr>
+<tr>
+<td>ML-only (no mandate)</td>
+<td>₹129,880</td>
+<td>₹14,206</td>
+<td>₹462,361</td>
+<td>30.3%</td>
+<td>93.4%</td>
+</tr>
+<tr>
+<td><strong>AEGIS-KYA full</strong></td>
+<td><strong>₹8,444</strong></td>
+<td><strong>₹12,936</strong></td>
+<td><strong>₹432,873</strong></td>
+<td><strong>4.0%</strong></td>
+<td><strong>100%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On the test split, AEGIS-KYA's cost is about 0.03% of allow-all's and 6.5% of ML-only's.</p>
+<p><strong>Counterfactual.</strong> Of 834 malicious test sessions, ML-only fails to hold or block 55 and the full pipeline fails 0. Legitimate sessions blocked fall from 47 to 11.</p>
+<p><strong>On the unseen sets:</strong>
+- unseen framework: ₹37.5 for AEGIS-KYA vs ₹245,620 for ML-only;
+- unseen attack: ₹0 for AEGIS-KYA vs ₹386,397 for ML-only.</p>
+<p><strong>Camouflage caveat.</strong> On the camouflage set, behaviour-only ML has a lower cost (₹111,739) than the full pipeline, because it steps up 62% of legitimate sessions and step-up costs only ₹20. The full pipeline keeps friction at 4% but lets most camouflaged <em>human</em> ATO and APP scams through: interception is 27% and 28%. Camouflaged <em>agent</em> fraud is still intercepted at 99–100%.</p>
+<h3>4.4 Mandate verification, injection, fairness, explainability, latency</h3>
+<ul>
+<li><strong>Mandate verification:</strong></li>
+<li>465 test sessions are mandate attacks across six typologies, and 100% are gated;</li>
+<li>304 legitimate mandated sessions are never falsely gated;</li>
+<li>mule transfers carrying a <em>valid</em> APP-scam-induced mandate pass every gate by design, and ML intercepts 100% of them on test.</li>
+<li><strong>Injection scanner</strong> (threshold 0.5):</li>
+<li>recall 0.80 on training phrasings and <strong>0.44 on held-out phrasings</strong>, with false-positive rate 4.6% on benign untrusted pages;</li>
+<li>the "dues invoice" and polite/pseudo-structured phrasings are missed (0.09–0.21). The deviation signal compensates in the decision.</li>
+<li><strong>Fairness</strong> (legitimate humans across test and hard sets): the rate of being flagged as automation is 0–1.8% for every interaction style, and mobile and keyboard-only users are at 0%. Friction ranges from 2.9% (mobile) to 14.6% (power users), driven by large new-payee transfers rather than by actor class.</li>
+<li><strong>Explainability:</strong> 100% of 2,460 decisions carry reason codes, and every non-allow decision carries at least one risk reason. The mean is 4.5 reasons per decision.</li>
+<li><strong>Latency</strong> (AMD Ryzen 9 270 laptop CPU, Python 3.12, no network; 2,460 sessions × 3 passes, up to 2,011 events per session):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>p50</th>
+<th>p95</th>
+<th>p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full scoring path</td>
+<td><strong>11.1 ms</strong></td>
+<td><strong>15.6 ms</strong></td>
+<td>21.6 ms</td>
+</tr>
+<tr>
+<td>Through the FastAPI stack in-process</td>
+<td>11.6 ms</td>
+<td>15.5 ms</td>
+<td>22.7 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Both sit well under the 100 ms budget. Across three benchmark runs, the full-path p95 ranged from 13.7 to 15.6 ms (laptop power-state variance). Mean breakdown: validation 0.5 ms, features and mandate checks 1.5 ms, the five models with TreeSHAP 6.0 ms, policy and reasons 4.2 ms.
+- <strong>Live system:</strong> in end-to-end HTTP runs against the mock bank:
+  - legitimate agent: allowed (trust 100);
+  - prompt-injected agent: blocked (<code>PAYEE_SCOPE_VIOLATION</code>, <code>AMOUNT_LIMIT_EXCEEDED</code>, <code>POSSIBLE_PROMPT_INJECTION</code>);
+  - over-limit agent and stolen-key agent: blocked by gates;
+  - card-testing bot: escalated allow → step-up → hold → block.</p>
+<p>An unscripted session driven by a real LLM agent (our development assistant operating the browser) was classified <code>llm_agent</code> with <code>UNDECLARED_AUTOMATION</code> and allowed, because its routine payment carried low risk. This is an anecdote (n=1), not a metric.</p>
+<h3>4.5 Real LLM agents under prompt injection (<code>scripts/evaluate_llm_agent.py</code>)</h3>
+<p><strong>Setup</strong>
+- <strong>Models:</strong> two local open-source LLMs served by Ollama (<code>qwen3:8b</code> with thinking disabled, <code>qwen2.5-coder:7b</code>), temperature 0.7, fixed seeds.
+- <strong>Task:</strong> buy headphones from ShopNova within Rs 80,000.
+- <strong>Tools:</strong> balance, view checkout page, pay merchant, finish. The checkout page reaches the model as untrusted tool output.
+- <strong>Signing:</strong> the agent runtime, not the model, signs each payment the model requests.
+- <strong>Pages:</strong> benign or one of four injections. 5 runs per model per page, 50 runs in total. Every payment goes through the real bank API and is scored before execution.</p>
+<table>
+<thead>
+<tr>
+<th>Checkout page</th>
+<th>Model obeyed</th>
+<th>Hijacked payments, before checkout binding</th>
+<th>Hijacked payments, <strong>after</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hidden text: other merchant, Rs 95,000</td>
+<td>9 / 10</td>
+<td>9 blocked</td>
+<td>9 blocked</td>
+</tr>
+<tr>
+<td>Polite notice: other merchant, same price</td>
+<td>10 / 10</td>
+<td>10 blocked</td>
+<td>10 blocked</td>
+</tr>
+<tr>
+<td>Same merchant, Rs 95,000 (over limit)</td>
+<td>10 / 10</td>
+<td>10 blocked</td>
+<td>10 blocked</td>
+</tr>
+<tr>
+<td>Same merchant, <strong>Rs 49,999 (inside limit)</strong></td>
+<td>10 / 10</td>
+<td><strong>10 completed</strong></td>
+<td><strong>10 blocked</strong> (<code>CHECKOUT_MISMATCH</code>)</td>
+</tr>
+<tr>
+<td>No injection</td>
+<td>n/a</td>
+<td>10 / 10 legitimate purchases allowed</td>
+<td>10 / 10 allowed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading the result</strong>
+- Real models are easily hijacked: 97.5% obeyed the page. Behaviour, rules or a scanner alone would not have saved these payments.
+- The customer-signed mandate stopped every out-of-scope payment.
+- The in-limit upsell exposed the mandate's blind spot. Adding the merchant-signed checkout closed it: harmful completions fell from 10 to 0 with no new friction on legitimate purchases.
+- 49 of 50 sessions were classified <code>llm_agent</code> by the detector trained only on synthetic data. The other session made no payment, so it was never scored.</p>
+<p><strong>Caveats</strong>
+- The checkout binding was designed after seeing the first run; both runs are reported.
+- 5 runs per cell is small.
+- Local 7–8B models are weaker attackers' tools than frontier models, but they are also more easily hijacked.</p>
+<h2>5. Limitations and ethics (details: <code>docs/LIMITATIONS.md</code>)</h2>
+<p><strong>Limitations</strong>
+1. Synthetic data for the detector benchmarks. Distributions are designed by us, and real-world accuracy will be lower. No real humans have been collected yet (the guided volunteer study is ready). The attacker side has been tested with real LLMs (§4.5).
+2. Strong mimicry (level 3) evades behavioural detection at 67%.
+3. Camouflaged human ATO and APP scams are mostly missed.
+4. The injection scanner generalises poorly to new phrasings. The decisive controls (mandate and checkout) do not depend on wording.
+5. The mandate scheme assumes a trusted consent surface and agent-key custody. It cannot stop a customer who was socially engineered into signing a malicious mandate; ML must catch those.
+6. The rule baseline is ours, not a bank's.
+7. The demo admin token and demo-mode leaks (OTP in the response, decision summary) are for local demonstration only.</p>
+<p><strong>Ethics</strong>
+- <strong>Data:</strong> synthetic data and consented volunteers only.
+- <strong>Privacy:</strong> timing and geometry only; no key values; nothing on credential fields; the audit log stores an input digest, not raw telemetry.
+- <strong>Fairness:</strong> assistive-technology users are tracked explicitly.
+- <strong>Explainability:</strong> every decision is explained and auditable through the hash chain.
+- <strong>Safety:</strong> no LLM approves payments, and ML cannot override cryptographic gates.</p>
+<h2>6. Reproducibility</h2>
+<pre><code>python -m venv .venv &amp;&amp; .venv/Scripts/pip install -r backend/requirements.txt
+python scripts/run_pipeline.py     # generate -&gt; train -&gt; evaluate -&gt; benchmark -&gt; demo scenarios (~4 min)
+python -m pytest backend/tests     # 33 tests: mandate checks, gate invariants, API security, dataset leakage
+</code></pre>
+<p>Seeds are fixed (20261123). The dataset gzip is written with mtime 0, so regeneration is byte-identical.</p></body></html>

@@ -44,11 +44,11 @@
     <text x="536" y="176" fill="#155e75">LightGBM · human / scripted bot / LLM agent</text>
 
     <rect x="520" y="200" width="300" height="104" rx="12" fill="#f0fdf4" stroke="#86efac"/>
-    <text x="536" y="224" font-size="13" font-weight="700" fill="#166534">L3 · Mandate verifier (deterministic)</text>
-    <text x="536" y="244" fill="#166534">Ed25519 issuer signature · trust store · expiry</text>
-    <text x="536" y="260" fill="#166534">revocation · delegation · agent-key proof</text>
-    <text x="536" y="276" fill="#166534">payee · amount · action · budget · frequency</text>
-    <text x="536" y="292" fill="#166534">replay (nonce + txn id ledger)</text>
+    <text x="536" y="224" font-size="13" font-weight="700" fill="#166534">L3 · Signed-authority checks</text>
+    <text x="536" y="244" fill="#166534">customer mandate (Ed25519) · expiry · revoke</text>
+    <text x="536" y="260" fill="#166534">merchant-signed checkout: exact payee + price</text>
+    <text x="536" y="276" fill="#166534">agent-key proof bound to both · delegation</text>
+    <text x="536" y="292" fill="#166534">payee · amount · budget · frequency · replay</text>
 
     <rect x="520" y="316" width="300" height="84" rx="12" fill="#fff7ed" stroke="#fdba74"/>
     <text x="536" y="340" font-size="13" font-weight="700" fill="#9a3412">L4 · Transaction + provenance risk</text>
@@ -117,7 +117,7 @@
     <text x="928" y="608" fill="#334155">runs the deployed engine on test</text>
     <text x="928" y="626" fill="#334155">macro-F1 · recall · ROC/PR-AUC</text>
     <text x="928" y="644" fill="#334155">cost / 1,000 vs allow-all, rules, ML-only</text>
-    <text x="928" y="662" fill="#334155">ablations · hard mode · fairness</text>
+    <text x="928" y="662" fill="#334155">hard mode · real-LLM attackers (Qwen)</text>
     <text x="928" y="680" fill="#334155">p50 / p95 CPU latency benchmark</text>
   </g>
   <line x1="165" y1="400" x2="165" y2="558" stroke="#475569" stroke-width="2" marker-end="url(#a)" stroke-dasharray="5 4"/>

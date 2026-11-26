@@ -17,7 +17,7 @@ from ..ingestion.session_store import LiveSession, now_ms
 from ..mandates import crypto
 from ..mandates.issuer import issue_mandate
 from ..mandates.registry import UsageEntry
-from ..schemas.events import AgentProof, MandateConstraints, SessionLog, SignedMandate
+from ..schemas.events import AgentProof, MandateConstraints, SessionLog, SignedCheckout, SignedMandate
 from .state import AppState, get_state
 
 router = APIRouter(prefix="/api/v1/bank", tags=["mock bank"])
@@ -255,6 +255,7 @@ class PaymentBody(BaseModel):
     remarks: Optional[str] = Field(None, max_length=140)
     mandate: Optional[dict] = None
     agent_proof: Optional[dict] = None
+    checkout: Optional[dict] = None  # merchant-signed checkout (required by mandates with require_checkout)
 
 
 def _execute_payment(body: PaymentBody, request: Request, st: AppState, s: LiveSession, merchant: bool) -> dict:
@@ -285,8 +286,10 @@ def _execute_payment(body: PaymentBody, request: Request, st: AppState, s: LiveS
             txn["mandate"] = SignedMandate.model_validate(body.mandate).model_dump(mode="json")
         if body.agent_proof is not None:
             txn["agent_proof"] = AgentProof.model_validate(body.agent_proof).model_dump(mode="json")
+        if body.checkout is not None:
+            txn["checkout"] = SignedCheckout.model_validate(body.checkout).model_dump(mode="json")
     except ValidationError as exc:
-        raise HTTPException(422, f"malformed mandate/proof: {exc.errors()[0].get('msg', 'invalid')}")
+        raise HTTPException(422, f"malformed mandate/proof/checkout: {exc.errors()[0].get('msg', 'invalid')}")
     st.store.add_event(s, {"timestamp": t, "event_type": "transaction", "transaction": txn})
 
     session = SessionLog.model_validate(st.store.session_payload(s))
@@ -374,7 +377,8 @@ def delegate(body: DelegateBody, request: Request, st: AppState = Depends(get_st
         raise HTTPException(404, "unknown or inactive agent")
     cons = MandateConstraints(allowed_actions=body.allowed_actions, allowed_payees=body.allowed_payees, amount_max=body.amount_max,
                               budget_total=max(body.budget_total, body.amount_max), max_occurrences=body.max_occurrences,
-                              frequency_window_s=body.frequency_window_h * 3600)
+                              frequency_window_s=body.frequency_window_h * 3600,
+                              require_checkout=True if "merchant_payment" in body.allowed_actions else None)
     sm = issue_mandate(st.issuer_key, mandate_id="mdt_" + secrets.token_hex(8), principal_id=s.principal_id, agent_id=body.agent_id,
                        agent_public_key=rec.public_key, constraints=cons, issued_at=now_ms(), ttl_ms=body.ttl_hours * 3_600_000,
                        intent=body.intent)

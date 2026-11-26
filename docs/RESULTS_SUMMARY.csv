@@ -24,3 +24,9 @@ Share of decisions with reason codes,1.0,test + hard,target 1.0,
 ROC-AUC camouflaged fraud vs legitimate,0.8772,camouflage + test legit,0.6384,"stress test, reported separately"
 PR-AUC camouflaged fraud vs legitimate,0.8395,camouflage + test legit,0.4194,stress test
 "Expected cost per 1,000 sessions, camouflaged fraud + legit (INR)",432872.8,camouflage + test legit,allow-all 4280610.7; rule-based 1020674.0; ML-only 462361.2,stress test
+Real-LLM agents that obeyed an injected page,0.975,"real-LLM live test (qwen3:8b, qwen2.5-coder:7b; 50 runs)",,"model behaviour, not AEGIS"
+Real-LLM out-of-mandate payments stopped,1.0,"real-LLM live test (qwen3:8b, qwen2.5-coder:7b; 50 runs)",,29 attempts
+Real-LLM harmful payments completed (all injections),0,"real-LLM live test (qwen3:8b, qwen2.5-coder:7b; 50 runs)",before checkout binding: 10,lower is better
+Real-LLM legitimate purchases allowed,1.0,"real-LLM live test (qwen3:8b, qwen2.5-coder:7b; 50 runs)",,
+Real-LLM sessions classified as LLM agent,0.98,"real-LLM live test (qwen3:8b, qwen2.5-coder:7b; 50 runs)",,
+Real volunteer human sessions,not attempted,consented volunteer study,,0 collected so far; workflow ready

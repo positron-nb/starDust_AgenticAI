@@ -1,0 +1,5 @@
+{
+ "n_sessions": 0,
+ "status": "not collected yet",
+ "how": "run the volunteer study (docs/CONSENT_FORM.md), then scripts/collect_human_sessions.py"
+}

@@ -61,7 +61,7 @@ export default function Replay() {
         <h1 className="text-2xl font-semibold">Scenario replay</h1>
         <p className="text-sm text-muted">Deterministic sessions (fixed seeds) replayed through the live scoring engine. Event timing is real; playback is sped up.</p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-9">
+      <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-5">
         {(scenarios || []).map((s: any, i: number) => (
           <button key={s.id} onClick={() => load(s.id)} className={`panel p-2.5 text-left text-xs transition hover:border-brand/60 ${sid === s.id ? "border-brand bg-brand/10" : ""}`}>
             <div className="text-[10px] text-muted">#{i + 1}</div>

@@ -30,6 +30,7 @@ Each comes in *open* (constraint-bearing) and *closed* (transaction-specific) fo
 **What we took**
 - The **open/closed split**: the bank-signed mandate binds an agent public key, and the agent signs a per-transaction proof.
 - The **constraint vocabulary**: amount range, allowed payees, cumulative budget, recurrence/frequency, validity window.
+- The **Checkout Mandate idea**: the merchant's backend signs the cart, and the payment must match it exactly. In our version the bank checks the merchant's Ed25519 signature, the exact payee and total, and that the agent's proof carries the checkout's hash. This closes in-limit price manipulation, which a mandate alone cannot catch.
 - **Deterministic evaluation**, with no ML in the authorisation path.
 - The **Trusted Surface** rule: only an authenticated *customer* session can mint a mandate (`/api/v1/bank/delegate`), and agents receive 403.
 - Short **expiry**.

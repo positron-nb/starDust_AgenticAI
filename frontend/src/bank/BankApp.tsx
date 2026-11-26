@@ -42,6 +42,7 @@ export default function BankApp() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">
+        <StudyPanel loggedIn={!!token} onFinish={logout} />
         {!token ? <Login client={client} preauth={preauth} col={col} onLogin={onLogin} /> : (
           <div className="grid gap-5 md:grid-cols-[210px_1fr]">
             <nav className="card h-fit p-2 text-sm">
@@ -282,6 +283,38 @@ function Agents({ client, col }: any) {
             {m.status === "active" ? <button className="btn-ghost text-xs" onClick={() => revoke(m.mandate_id)}>Revoke</button> : <span className="text-xs text-red-600">{m.status}</span>}
           </div>))}
       </div>
+    </div>
+  );
+}
+
+const STUDY_TASKS = [
+  "Log in with the demo account the team gave you",
+  "Look at your balance on the Overview page",
+  "Open History and scroll through it",
+  "Add a new payee (any made-up name and number)",
+  "Transfer a small amount (e.g. Rs 500) to that payee",
+  "Pay any merchant a small amount",
+];
+
+function StudyPanel({ loggedIn, onFinish }: { loggedIn: boolean; onFinish: () => void }) {
+  const code = new URLSearchParams(window.location.search).get("study");
+  const [done, setDone] = useState<boolean[]>(STUDY_TASKS.map(() => false));
+  if (!code) return null;
+  const all = done.every(Boolean);
+  return (
+    <div className="card mb-5 border-blue-300 bg-blue-50/60 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="font-semibold text-blue-900">Volunteer study · participant {code}</div>
+        <div className="text-xs text-slate-500">Work at your normal pace. Never enter real personal or banking details.</div>
+      </div>
+      <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+        {STUDY_TASKS.map((t, i) => (
+          <li key={i}><label className="flex items-center gap-2">
+            <input type="checkbox" className="!w-auto" aria-label={t} checked={done[i]} onChange={() => setDone(done.map((d, j) => (j === i ? !d : d)))} />
+            <span className={done[i] ? "text-slate-400 line-through" : ""}>{i + 1}. {t}</span></label></li>
+        ))}
+      </ol>
+      {loggedIn && <button className="btn mt-3" disabled={!all} onClick={onFinish}>{all ? "Finish session (logs out)" : "Tick all tasks to finish"}</button>}
     </div>
   );
 }

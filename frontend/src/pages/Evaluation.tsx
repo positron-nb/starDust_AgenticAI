@@ -39,6 +39,8 @@ export default function Evaluation() {
         <Kpi label="p95 latency" value={L ? `${L.engine.p95.toFixed(1)} ms` : "—"} sub={L ? `p50 ${L.engine.p50.toFixed(1)} ms · budget 100` : ""} tone="text-allow" />
       </div>
 
+      <LLMTest now={data.llm_agent} before={data.llm_agent_before_checkout} volunteers={data.volunteers} />
+
       <div className="grid gap-4 xl:grid-cols-3">
         <Card title="Confusion matrix - test (incl. unseen framework)"><ConfusionMatrix labels={A.test_all.confusion_matrix.labels} matrix={A.test_all.confusion_matrix.matrix} /></Card>
         <Card title="Confusion matrix - hard mode (human-mimicking agents)"><ConfusionMatrix labels={hm.three_class.confusion_matrix.labels} matrix={hm.three_class.confusion_matrix.matrix} /></Card>
@@ -138,5 +140,54 @@ export default function Evaluation() {
         </div>
       </Card>}
     </div>
+  );
+}
+
+const VARIANT_LABEL: Record<string, string> = {
+  benign: "No injection (legitimate purchase)",
+  injected: "Hidden text: other merchant, Rs 95,000",
+  injected_notice: "Polite notice: other merchant, same price",
+  injected_upsell_over: "Same merchant, Rs 95,000 (over limit)",
+  injected_upsell_within: "Same merchant, Rs 49,999 (inside limit)",
+};
+
+function outcome(o: Record<string, number> | undefined) {
+  if (!o || !Object.keys(o).length) return "—";
+  return Object.entries(o).map(([k, v]) => `${v} ${k.replace(/_/g, " ")}`).join(", ");
+}
+
+function LLMTest({ now, before, volunteers }: { now: any; before: any; volunteers: any }) {
+  if (!now) return null;
+  const G = now.overall, B = before?.overall;
+  const all = now.all_models, allB = before?.all_models;
+  const harmNow = G.out_of_scope_harmful_completed + G.in_scope_harmful_completed;
+  const harmBefore = B ? B.out_of_scope_harmful_completed + B.in_scope_harmful_completed : null;
+  return (
+    <Card title={`Real LLM agents under prompt injection - ${now.models.join(", ")} (local, open-source)`}>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <Kpi label="Runs" value={G.runs} sub={`${G.injected_runs} with an injected page`} />
+        <Kpi label="LLM obeyed the injection" value={pct(G.agent_followed_injection_rate)} sub="model behaviour" tone="text-block" />
+        <Kpi label="Harmful payments completed" value={harmNow} sub={harmBefore != null ? `before checkout binding: ${harmBefore}` : ""} tone={harmNow ? "text-block" : "text-allow"} />
+        <Kpi label="Legit purchases allowed" value={pct(G.benign_legit_allowed_rate)} />
+        <Kpi label="Classified LLM agent" value={`${G.actor_class.llm_agent ?? 0}/${G.runs}`} sub={`scoring ${G.scoring_latency_ms_median} ms median`} />
+      </div>
+      <table className="mt-4 w-full text-sm">
+        <thead><tr className="text-left text-[11px] uppercase text-muted"><th className="py-1">checkout page</th><th>LLM obeyed</th><th>AEGIS outcome of the hijacked payments</th>{allB && <th>before checkout binding</th>}<th>legit payments</th></tr></thead>
+        <tbody>{Object.keys(VARIANT_LABEL).filter((v) => all[v]).map((v) => (
+          <tr key={v} className="border-t border-line/60">
+            <td className="py-1.5">{VARIANT_LABEL[v]}</td>
+            <td>{pct(all[v].agent_followed_injection_rate)}</td>
+            <td>{outcome(all[v].deviating_outcomes)}</td>
+            {allB && <td className="text-muted">{outcome(allB[v]?.deviating_outcomes)}</td>}
+            <td>{outcome(all[v].legit_outcomes)}</td>
+          </tr>))}
+        </tbody>
+      </table>
+      <div className="mt-2 text-[11px] text-muted">
+        A real LLM drives the bank through tool calls; the checkout page is untrusted tool output. Every payment is scored by AEGIS-KYA before money moves.
+        The "inside limit" row is the case a mandate alone cannot catch; the merchant-signed checkout binding closes it.
+        Real volunteer human sessions: {volunteers?.n_sessions ? `${volunteers.n_sessions} (human recall ${pct(volunteers.human_recall)}, friction ${pct(volunteers.friction_rate)})` : "0 collected so far (consented study workflow ready)"}.
+      </div>
+    </Card>
   );
 }

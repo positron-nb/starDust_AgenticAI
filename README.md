@@ -11,11 +11,27 @@ AEGIS-KYA scores one banking session's event log. It returns:
 - ranked plain-language **reason codes**;
 - the **scoring latency**.
 
-Its core idea is **intent-to-execution integrity**. Besides asking "does this look suspicious?", it checks cryptographically whether *this exact transaction* is what the customer delegated to *this agent*. It does this with an AP2-inspired Ed25519 signed mandate and an agent-signed proof for every payment. A failed check always blocks, and no ML output can override it.
+Its core idea is **intent-to-execution integrity**. Besides asking "does this look suspicious?", it checks cryptographically whether *this exact payment* is what the customer delegated and the merchant priced. It uses three signatures from three parties:
+- the **customer** signs a mandate (AP2-inspired, Ed25519) setting the scope;
+- the **merchant's backend** signs the checkout, setting the price;
+- the **agent** signs a proof that binds both to one payment.
+
+A failed check always blocks, and no ML output can override it.
 
 > All data is **synthetic** and the mock bank moves no real money. No real volunteer sessions have been collected yet (workflow ready; see `docs/CONSENT_FORM.md`).
 
 ![architecture](docs/architecture.svg)
+
+## Real LLM agents under attack
+Two local open-source LLMs (Qwen3-8B, Qwen2.5-Coder-7B) shopped through the bank's tools while reading poisoned checkout pages (50 runs):
+
+| | Result |
+|---|---|
+| Model obeyed the injected page | **39 of 40** injected runs |
+| Hijacked payments blocked by AEGIS-KYA | **39 of 39** |
+| Harmful payments completed | **0** (10 before the merchant-signed checkout binding) |
+| Legitimate purchases allowed | **10 of 10** |
+| Sessions classified as LLM agent | 49 of 50 (the other made no payment and was never scored) |
 
 ## Results on the held-out synthetic test set
 Full table: [`docs/RESULTS_SUMMARY.csv`](docs/RESULTS_SUMMARY.csv). Details: [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md).
@@ -84,8 +100,27 @@ The body is `{session_id, events:[...]}` or a bare time-ordered event list. The 
 | 5 | Human-mimicking agent (hard mode) | n/a | #5 (and the hard-mode metrics) |
 | 6 | Valid agent, invalid transaction | Live monitor → **Valid agent, over limit**, or `python agents/legitimate_agent/run.py --variant over_limit` | #6 |
 | + | Stolen session + mandate · tampered mandate · replay · APP scam | Live monitor → **Stolen session + mandate**, or `--variant stolen_mandate` | #7, #8, #9 |
+| + | Real open-source LLM agent, benign or poisoned checkout page | Live monitor → **Real LLM agent** / **Real LLM, injected page** (needs Ollama) | #10 in-limit upsell caught by the merchant-signed checkout |
 
 Run the CLI agents with the venv Python from the repo root while the server is running. `docs/DEMO_SCRIPT.md` has the minute-by-minute finals runbook and the 3-minute video script.
+
+## Real LLM agents under attack (live, local, open-source)
+Requires [Ollama](https://ollama.com) with `qwen3:8b` and `qwen2.5-coder:7b` pulled; no API key and no internet.
+```powershell
+.venv\Scripts\python scripts\evaluate_llm_agent.py      # 2 models x 5 checkout pages x 5 runs, ~15 min on a laptop GPU
+```
+The model drives the bank through tool calls. The checkout page it reads is benign or carries one of four prompt injections. Every payment it requests is scored by AEGIS-KYA before money moves. Results go to `results/llm_agent_eval.json`; the pre-checkout-binding run is kept as `results/llm_agent_eval_v1_before_checkout.json`. On stage, use Live monitor → **Real LLM agent** or **Real LLM, injected page**.
+
+## Real human sessions (consented volunteer study)
+1. Each volunteer signs `docs/CONSENT_FORM.md` and gets a participant code (e.g. `P07`).
+2. They open `http://127.0.0.1:8000/bank?study=P07`, follow the on-screen task list and press **Finish session**.
+3. Export and score the sessions; results are reported separately from synthetic data:
+```powershell
+.venv\Scripts\python scripts\collect_human_sessions.py
+```
+```powershell
+.venv\Scripts\python scripts\evaluate_volunteers.py
+```
 
 ## Reproduce every number
 ```powershell

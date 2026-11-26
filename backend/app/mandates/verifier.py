@@ -11,10 +11,11 @@ from typing import Optional
 
 from ..schemas.events import Event, SessionLog, TransactionInfo
 from . import crypto
-from .issuer import mandate_signing_payload, proof_signing_payload
+from .issuer import checkout_hash, checkout_signing_payload, mandate_signing_payload, proof_signing_payload
 from .registry import MandateRegistry, UsageEntry
 
-HARD_VIOLATIONS = (
+# Violations exposed to the ML model as features (fixed so trained models stay valid).
+FEATURE_VIOLATIONS = (
     "issuer_untrusted",
     "signature_invalid",
     "delegation_invalid",
@@ -32,6 +33,9 @@ HARD_VIOLATIONS = (
     "frequency_exceeded",
     "replayed",
 )
+# Merchant-signed checkout binding (AP2 Checkout Mandate analogue).  Deterministic gates only.
+CHECKOUT_VIOLATIONS = ("checkout_missing", "checkout_invalid", "checkout_mismatch")
+HARD_VIOLATIONS = FEATURE_VIOLATIONS + CHECKOUT_VIOLATIONS
 
 
 @dataclass
@@ -77,7 +81,7 @@ class MandateVerification:
             "mv_agent_registered": float(self.agent_registered),
             "mv_agent_reputation": float(self.agent_reputation if self.agent_reputation is not None else 0.5),
         }
-        for code in HARD_VIOLATIONS:
+        for code in FEATURE_VIOLATIONS:
             f[f"mv_{code}"] = float(code in v)
         return f
 
@@ -270,6 +274,9 @@ def _verify_txn(
           else f"{_fmt_inr(txn.amount)} exceeds mandate limit {_fmt_inr(c.amount_max)}", "amount_limit_exceeded")
     out.amount_utilisation_max = max(out.amount_utilisation_max, txn.amount / max(c.amount_max, 1.0))
 
+    # 10b. merchant-signed checkout: the payment must equal what the merchant's backend priced
+    _check_checkout(txn, c, p, registry, t, check)
+
     # 11-12. cumulative budget & frequency (prior ledger + earlier txns in this session)
     prior = registry.prior_usage(m.mandate_id) + pending.get(m.mandate_id, [])
     spent = sum(u.amount for u in prior)
@@ -283,3 +290,34 @@ def _verify_txn(
     win = f"{c.frequency_window_s // 3600}h" if c.frequency_window_s >= 3600 else f"{c.frequency_window_s // 60}min"
     check("frequency", freq_ok, f"use {uses + 1} of max {c.max_occurrences} per {win}", "frequency_exceeded")
     return viol, checks
+
+
+def _check_checkout(txn: TransactionInfo, c, p, registry: MandateRegistry, t: int, check) -> None:
+    """If a checkout is attached (or the mandate requires one for merchant payments),
+    verify the merchant's signature and that payee, amount and currency match it
+    exactly, and that the agent's proof is bound to this checkout."""
+    sc = txn.checkout
+    required = bool(c.require_checkout) and txn.txn_type == "merchant_payment"
+    if sc is None:
+        if required:
+            check("checkout_present", False, "mandate requires a merchant-signed checkout; none was attached", "checkout_missing")
+        return
+    co = sc.checkout
+    pub = registry.merchant_keys.get(co.merchant_id)
+    sig_ok = bool(pub) and crypto.key_id(pub) == sc.kid and crypto.verify(pub, checkout_signing_payload(co), sc.signature)
+    check("checkout_signature", sig_ok,
+          f"checkout {co.checkout_id} signed by merchant {co.merchant_id}" if sig_ok
+          else f"checkout {co.checkout_id} NOT signed by a registered key of merchant {co.merchant_id}", "checkout_invalid")
+    check("checkout_fresh", co.created_at - 60_000 <= t <= co.expires_at,
+          "checkout within its validity window" if co.created_at - 60_000 <= t <= co.expires_at else "checkout expired", "checkout_invalid")
+    same_payee = co.merchant_id == txn.payee_id
+    same_amount = abs(co.total - txn.amount) <= 0.01
+    detail = (f"payment {_fmt_inr(txn.amount)} to {txn.payee_id} matches merchant-signed total {_fmt_inr(co.total)}"
+              if same_payee and same_amount and co.currency == txn.currency else
+              f"payment {_fmt_inr(txn.amount)} to {txn.payee_id} does NOT match merchant-signed checkout "
+              f"({_fmt_inr(co.total)} to {co.merchant_id})")
+    check("checkout_match", same_payee and same_amount and co.currency == txn.currency, detail, "checkout_mismatch")
+    if p is not None:
+        bound = p.checkout_hash is not None and p.checkout_hash == checkout_hash(sc)
+        check("checkout_bound_to_proof", bound,
+              "agent proof is bound to this checkout" if bound else "agent proof is not bound to this checkout", "checkout_mismatch")

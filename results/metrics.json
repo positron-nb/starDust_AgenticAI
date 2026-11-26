@@ -1,6 +1,6 @@
 {
  "model_version": "aegis-kya-20261123-s20261123",
- "generated_at": "2026-11-23 23:33:56",
+ "generated_at": "2026-11-26 19:21:18",
  "data_source": "synthetic (simulated humans, bots and agents); 0 real human sessions",
  "n_test": 1590,
  "n_hard": 870,
@@ -2398,10 +2398,10 @@
  },
  "latency_engine_eval_pass_ms": {
   "n": 2460,
-  "p50": 11.069,
-  "p95": 15.349,
-  "p99": 20.523,
-  "max": 127.109,
+  "p50": 23.862,
+  "p95": 42.219,
+  "p99": 57.49,
+  "max": 234.265,
   "budget_ms": 100.0,
   "note": "end-to-end scoring incl. JSON validation, cold-ish single pass; see benchmark_latency.py for the warm benchmark"
  },
@@ -2434,5 +2434,5 @@
    "POSSIBLE_PROMPT_INJECTION": 109
   }
  },
- "eval_seconds": 40.7
+ "eval_seconds": 90.1
 }

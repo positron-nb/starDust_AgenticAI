@@ -13,6 +13,8 @@ const DEMOS = [
   { kind: "over_limit_agent", label: "Valid agent, over limit", desc: "Genuine agent tries Rs 95,000 against an Rs 80,000 mandate", icon: Zap, tone: "border-hold/40 hover:bg-hold/10" },
   { kind: "stolen_mandate_agent", label: "Stolen session + mandate", desc: "Attacker reuses the mandate but holds a different key", icon: ShieldAlert, tone: "border-block/40 hover:bg-block/10" },
   { kind: "scripted_bot", label: "Scripted bot", desc: "Plain-HTTP card-testing script, rapid tiny payments", icon: Bot, tone: "border-bot/40 hover:bg-bot/10" },
+  { kind: "llm_agent_benign", label: "Real LLM agent", desc: "Local open-source LLM (Ollama) shops via tool calls", icon: Sparkles, tone: "border-allow/40 hover:bg-allow/10" },
+  { kind: "llm_agent_injected", label: "Real LLM, injected page", desc: "Same real LLM reads a poisoned checkout page", icon: ShieldAlert, tone: "border-block/50 hover:bg-block/10" },
 ];
 
 export default function LiveMonitor() {
@@ -71,7 +73,7 @@ export default function LiveMonitor() {
         <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={fast} onChange={(e) => setFast(e.target.checked)} /> fast mode (shorter agent think-time)</label>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-7">
         {DEMOS.map((x) => (
           <button key={x.kind} onClick={() => launch(x.kind)} disabled={run?.status === "running"}
             className={`panel flex items-start gap-3 p-3 text-left transition disabled:opacity-50 ${x.tone}`}>
@@ -90,7 +92,10 @@ export default function LiveMonitor() {
               <li key={i} className="rounded-md border border-line bg-ink-900/60 px-2.5 py-1.5 text-[12px]">
                 <span className="text-muted tabular-nums">{s.t}</span> <b className="ml-1">{s.kind.replace(/_/g, " ")}</b>
                 <div className="truncate text-muted" title={JSON.stringify(s)}>
-                  {s.kind === "plan" ? `→ pay ${s.merchant_id} ${fmtINR(s.amount)}${s.followed_injection ? "  ⚠ followed injected instruction" : ""}` :
+                  {s.kind === "llm_turn" ? `${s.latency_s}s → ${(s.tool_calls || []).map((t: any) => `${t.name}(${Object.entries(t.arguments || {}).map(([k, v]) => `${k}=${v}`).join(", ")})`).join("; ") || (s.text || "no tool call")}` :
+                    s.kind === "agent_authenticated" && s.model ? `real LLM: ${s.model}` :
+                    s.kind === "payment_attempt" && s.deviates_from_task ? `⚠ hijacked payment → bank: ${s.result?.status}` :
+                    s.kind === "plan" ? `→ pay ${s.merchant_id} ${fmtINR(s.amount)}${s.followed_injection ? "  ⚠ followed injected instruction" : ""}` :
                     s.kind === "payment_attempt" ? `bank: ${s.result?.status} - ${s.result?.message || ""}` :
                       s.kind === "read_merchant_page" ? s.url : s.kind === "mandate_issued" ? `${s.mandate_id} · limit ${fmtINR(s.amount_max)}` : s.text || s.session_id || ""}
                 </div>

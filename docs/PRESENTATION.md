@@ -1,6 +1,8 @@
 # Finals presentation (20 minutes) and Q&A preparation (5 minutes)
 
-**Core message.** *Traditional banking security asks who is accessing the account. AEGIS-KYA also verifies which autonomous agent is acting, what authority the customer delegated, and whether the actual transaction matches that authority.*
+**Core message.** *Traditional banking security asks who is accessing the account. AEGIS-KYA also verifies which autonomous agent is acting, what authority the customer delegated, and whether the actual payment matches that authority and the merchant's own price.*
+
+**Lead with the proof, not the synthetic AUC.** Real open-source LLMs obeyed poisoned checkout pages in 39 of 40 runs, and AEGIS-KYA let 0 harmful payments through. Put that slide right after the problem.
 
 ## 20-minute structure
 | Min | Slide / segment | Content | Evidence |
@@ -9,6 +11,7 @@
 | 2–4 | Insight | Detection degrades (mimicry), so authority must be cryptographic. Show the separation of actor class and maliciousness | Research review §C |
 | 4–6 | Architecture | Five layers; signed mandate plus agent proof; gates before the cost policy; no LLM in the decision | `architecture.svg` |
 | 6–15 | **Live demo** | Human, legit agent, injected agent (signature), over-limit, stolen key, bot, replay of the mimic, audit | `DEMO_SCRIPT.md` |
+| 14–15 | Real-LLM attack test | 39/40 hijacked, 39/39 blocked, 0 harmful, 10/10 legitimate allowed; before/after checkout binding | Evaluation page, `llm_agent_eval.json` |
 | 15–18 | Results table | One row per metric (`RESULTS_SUMMARY.csv`); cost bars; ablations; hard mode with the naive 0% vs mimic-aware 74%; camouflage stress test | Evaluation page |
 | 18–19 | Responsible design | Privacy (no key values, nothing on credential fields, consent); fairness for assistive-tech users; hash-chained audit; threat model | `threat_model.md` |
 | 19–20 | Limitations and next steps | Synthetic data; volunteer study; camouflaged human fraud; ledger at scale; AP2 alignment | `LIMITATIONS.md` |
@@ -20,7 +23,7 @@
 - Residual tells are LLM think-time floors, sampling regularity and navigation efficiency.
 - The real answer: we don't *need* to detect it to stop unauthorised payments. Any payment without a valid mandate falls to the transaction-risk model, and any payment with one is scope-checked.
 
-**2. How do you detect a compromised agent with valid credentials?**
+**2. How do you detect a compromised agent with valid credentials?** *(We tested this with real LLMs: 39 of 40 were hijacked, 0 harmful payments went through.)*
 - Credentials authenticate the agent; the mandate authorises the *transaction*. A hijacked agent with valid keys still cannot pay an unlisted payee, exceed the amount, budget or frequency, or reuse a nonce.
 - If it stays inside scope, which is the residual risk, the blast radius is bounded by the mandate. The transaction model also scores the payee (age, fan-in) and the amount against history.
 
@@ -35,7 +38,7 @@
 - Agent-supplied content is data: scanned, never interpreted. No LLM is in the decision path.
 - The agent *can* shape its behavioural telemetry, which is why behaviour only affects risk pricing, never authority.
 
-**5. How do you prevent prompt injection from changing transaction authority?**
+**5. How do you prevent prompt injection from changing transaction authority?** *(Live proof: real Qwen models obeyed the page and were blocked; the in-limit upsell is caught by the merchant-signed checkout.)*
 - Authority lives in a signed record issued by a non-agentic consent surface. Only a customer session can mint or revoke it, and agents get 403 (tested).
 - Injected text cannot reach the registry or ledger (tested). The injected payment is simply out of scope.
 - The scanner (0.80 recall on training phrasings, 0.44 on held-out ones) is an extra signal, not the control.
@@ -68,5 +71,6 @@
 
 **Extra questions to be ready for**
 - *Why is the full-pipeline AUC about 1.0?* Mandate attacks are unauthorised by definition. The point is the cryptographic enforcement; see the camouflage (0.877) and hard-mode numbers for the hard cases.
-- *Is the data real?* No, it is synthetic. The consented volunteer workflow is ready, and 0 real sessions have been collected so far.
+- *Is the data real?* The detector benchmark is synthetic. The attackers in §4.5 are real open-source LLMs. The consented volunteer study is ready; report its real count honestly on the day.
+- *Why not just raise the mandate limit check?* Our real-LLM test found the gap a limit cannot close: an injected Rs 49,999 upsell inside an Rs 80,000 limit. The merchant-signed checkout fixes it (10 of 10 completed before, 0 after).
 - *What about AP2 compliance?* AP2-inspired, not compliant: Ed25519 and a simplified schema instead of SD-JWT/ES256.

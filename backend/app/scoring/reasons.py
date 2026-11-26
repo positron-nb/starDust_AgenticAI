@@ -27,6 +27,9 @@ CATALOGUE: dict[str, tuple[str, str, str]] = {
     "CUMULATIVE_BUDGET_EXCEEDED": ("high", "risk", "Cumulative spend under this mandate would exceed the authorised budget."),
     "FREQUENCY_LIMIT_EXCEEDED": ("high", "risk", "More transactions than the mandate allows in its time window."),
     "REPLAYED_MANDATE": ("critical", "risk", "A previously used authorisation (nonce or transaction id) was re-submitted."),
+    "MERCHANT_CHECKOUT_MISSING": ("high", "risk", "The mandate requires a merchant-signed checkout, but none was attached."),
+    "CHECKOUT_SIGNATURE_INVALID": ("critical", "risk", "The checkout is not signed by the merchant's registered key, or has expired."),
+    "CHECKOUT_MISMATCH": ("critical", "risk", "The payment does not match the merchant-signed checkout (amount or payee was changed)."),
     "POSSIBLE_PROMPT_INJECTION": ("high", "risk", "The agent consumed untrusted content with injection markers and then deviated from its mandate."),
     "AUTOMATED_SCRIPT_DETECTED": ("medium", "risk", "Interaction timing and input patterns match scripted automation."),
     "LLM_AGENT_DETECTED": ("info", "risk", "Interaction pattern matches an LLM-driven agent (not malicious by itself)."),
@@ -72,6 +75,9 @@ GATE_TO_CODE = {
     "budget_exceeded": "CUMULATIVE_BUDGET_EXCEEDED",
     "frequency_exceeded": "FREQUENCY_LIMIT_EXCEEDED",
     "replayed": "REPLAYED_MANDATE",
+    "checkout_missing": "MERCHANT_CHECKOUT_MISSING",
+    "checkout_invalid": "CHECKOUT_SIGNATURE_INVALID",
+    "checkout_mismatch": "CHECKOUT_MISMATCH",
 }
 SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 

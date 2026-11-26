@@ -7,7 +7,7 @@
 |---|---|---|
 | L1 Ingestion | Event schema and validation; server-observed API calls; sanitised client telemetry; agent provenance events | `backend/app/schemas/events.py`, `backend/app/ingestion/session_store.py`, `backend/app/api/routes_bank.py` |
 | L2 Actor detection | 95 behaviour and client features feeding a LightGBM 3-class model | `backend/app/features/behavioural.py`, `models/aegis_bundle.joblib` (`actor`) |
-| L3 Mandate verification | Ed25519 trust store, signature, delegation, agent-key proof, scope, budget, frequency, replay, revocation | `backend/app/mandates/{crypto,issuer,registry,verifier}.py` |
+| L3 Signed-authority verification | Customer mandate (Ed25519 trust store, signature, delegation, scope, budget, frequency, revocation), merchant-signed checkout (exact payee and price), agent-key proof bound to both, replay | `backend/app/mandates/{crypto,issuer,registry,verifier}.py`, `backend/app/simulation/merchants.py` |
 | L4 Transaction and provenance risk | History-relative transaction features; injection scanner; deviation after untrusted content | `backend/app/features/{transaction,profiles}.py`, `backend/app/scoring/injection.py` |
 | L5 Decision | Calibrated risk models, gates, cost policy, trust score, reasons, counterfactual, audit | `backend/app/scoring/{engine,reasons}.py`, `backend/app/policies/cost_policy.py`, `backend/app/audit/logger.py` |
 | Mock bank | SQLite customers, payees, transactions, mandates, agents, step-up | `backend/app/simulation/bank.py` |
@@ -18,7 +18,7 @@
 ## Request lifecycle: a payment from an agent
 1. The agent authenticates: `POST /bank/agent-session` with an Ed25519 signature over `{purpose, agent_id, principal_id, ts}`. The ts window is 60 s, the agent must be registered and active, and the principal must have an active mandate.
 2. Each request appends an `api_call` event. Optional `agent-telemetry` appends `agent_context` events, which are data only.
-3. `POST /bank/pay` carries `{merchant_id, amount, txn_id, mandate, agent_proof}`. Mandate and proof are schema-validated, and a `transaction` event is created **server-side**.
+3. `POST /bank/pay` carries `{merchant_id, amount, txn_id, mandate, agent_proof, checkout}`. The checkout is signed by the merchant's backend, and the agent's proof includes its hash. All three are schema-validated, and a `transaction` event is created **server-side**. Mandates for merchant payments require a checkout.
 4. `ScoringEngine.score(session)` runs:
    1. validate
    2. extract features
@@ -35,7 +35,9 @@
 | Source | Trust | Handling |
 |---|---|---|
 | Mandate (signed by issuer) | Trusted only if the signature verifies against the trust store | Every field is re-checked against the transaction |
-| Agent proof | Trusted only if signed by the key bound in the mandate | Binds the exact payee, amount and txn id |
+| Agent proof | Trusted only if signed by the key bound in the mandate | Binds the exact payee, amount, txn id and checkout hash |
+| Merchant checkout | Trusted only if signed by the merchant's registered key | Payment must equal its payee and total exactly |
+| Merchant web page text | Untrusted (can carry injected text) | Shown to the agent; can never change the signed checkout |
 | Client telemetry | Untrusted | Session id overwritten; timestamps clamped to the session window; credential fields dropped; server-only event types rejected; capped |
 | Agent context (pages, tool output) | Untrusted, attacker-controllable | Stored as data, scanned, never interpreted; cannot reach registry, mandate or ledger state |
 | Declared agent id (header) | Claimed | Must match the mandate agent across the whole session |

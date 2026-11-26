@@ -28,8 +28,9 @@ code {{ font-family: Consolas, monospace; font-size: 9pt; }}
 .fig p {{ font-size: 9.5pt; color: #333; }}
 </style></head><body>{body}
 <div class="fig"><h2>Architecture diagram</h2><img src="{svg_uri}" alt="AEGIS-KYA architecture"/>
-<p>AEGIS-KYA five-layer architecture: ingestion, three-class actor detector, deterministic signed-mandate verifier,
-transaction &amp; provenance risk, and the explainable cost-aware decision engine.</p></div></body></html>"""
+<p>AEGIS-KYA five-layer architecture: ingestion, three-class actor detector, deterministic signed-authority checks
+(customer mandate + merchant-signed checkout + agent proof), transaction &amp; provenance risk, and the explainable
+cost-aware decision engine.</p></div></body></html>"""
 (OUT / "abstract.html").write_text(html, encoding="utf-8")
 (OUT / "diagram.html").write_text(f'<!doctype html><html><body style="margin:0"><img src="{svg_uri}" width="2400"/></body></html>', encoding="utf-8")
 
@@ -43,5 +44,14 @@ subprocess.run(common + ["--no-pdf-header-footer", f"--print-to-pdf={OUT / 'Star
                          (OUT / "abstract.html").as_uri()], check=True, timeout=120)
 subprocess.run(common + ["--window-size=2400,1520", f"--screenshot={OUT / 'StarDust_AEGIS-KYA_Architecture.png'}",
                          (OUT / "diagram.html").as_uri()], check=True, timeout=120)
+# Finals technical report (must stay within 6 pages)
+rep = markdown.markdown((ROOT / "docs" / "TECHNICAL_REPORT.md").read_text(encoding="utf-8"), extensions=["extra"])
+css = html.split("<style>")[1].split("</style>")[0].replace("font-size: 10.3pt", "font-size: 9.4pt")
+css += " table { border-collapse: collapse; font-size: 8.6pt; margin: 4px 0; } td, th { border: 1px solid #c9d3e3; padding: 2px 5px; } blockquote { margin: 4px 0; padding: 4px 8px; background: #f3f6fb; border-left: 3px solid #0b2a5b; } pre { font-size: 8pt; }"
+(OUT / "report.html").write_text(f"<!doctype html><html><head><meta charset='utf-8'><title>AEGIS-KYA Technical Report - Team StarDust</title><style>{css}</style></head><body>{rep}</body></html>", encoding="utf-8")
+subprocess.run(common + ["--no-pdf-header-footer", f"--print-to-pdf={OUT / 'StarDust_AEGIS-KYA_Technical_Report.pdf'}",
+                         (OUT / "report.html").as_uri()], check=True, timeout=120)
+for name in ("StarDust_AEGIS-KYA_Round1_Abstract.pdf", "StarDust_AEGIS-KYA_Technical_Report.pdf"):
+    print(name, "pages:", (OUT / name).read_bytes().count(b"/Type /Page") - (OUT / name).read_bytes().count(b"/Type /Pages"))
 for f in sorted(OUT.iterdir()):
     print(f.name, f.stat().st_size)

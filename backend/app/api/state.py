@@ -75,6 +75,10 @@ class AppState:
                 self.profiles.upsert(prof)
         for a in self.bank.agents():
             self.registry.register_agent(AgentRecord(a["agent_id"], a["public_key"], a["provider"], a["status"], a["reputation"]))
+        from ..simulation.bank import Bank as _Bank
+        from ..simulation.merchants import merchant_public_key
+        for m in _Bank.merchants():  # simulated merchants' checkout-signing keys (merchant onboarding)
+            self.registry.register_merchant_key(m["merchant_id"], merchant_public_key(m["merchant_id"]))
         demo = DATA_DIR / "demo" / "scenarios.json"
         if demo.exists():  # agents referenced by the deterministic replay scenarios
             import json

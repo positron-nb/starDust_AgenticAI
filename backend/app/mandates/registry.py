@@ -43,6 +43,7 @@ class MandateRegistry:
     usage: dict[str, list[UsageEntry]] = field(default_factory=dict)  # mandate_id -> entries
     consumed_nonces: set[str] = field(default_factory=set)
     consumed_txn_ids: set[str] = field(default_factory=set)
+    merchant_keys: dict[str, str] = field(default_factory=dict)  # merchant_id -> public key b64 (checkout signing)
     _lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
 
     # ------------------------------------------------------------------ issuers
@@ -67,6 +68,11 @@ class MandateRegistry:
                 return False
             rec.status = "revoked"
             return True
+
+    # --------------------------------------------------------------- merchants
+    def register_merchant_key(self, merchant_id: str, public_b64: str) -> None:
+        with self._lock:
+            self.merchant_keys[merchant_id] = public_b64
 
     # ---------------------------------------------------------------- mandates
     def revoke_mandate(self, mandate_id: str) -> None:
@@ -95,6 +101,7 @@ class MandateRegistry:
                 },
                 "consumed_nonces": sorted(self.consumed_nonces),
                 "consumed_txn_ids": sorted(self.consumed_txn_ids),
+                "merchant_keys": dict(sorted(self.merchant_keys.items())),
             }
 
     @classmethod
@@ -106,6 +113,7 @@ class MandateRegistry:
         reg.usage = {k: [UsageEntry(**u) for u in v] for k, v in data.get("usage", {}).items()}
         reg.consumed_nonces = set(data.get("consumed_nonces", []))
         reg.consumed_txn_ids = set(data.get("consumed_txn_ids", []))
+        reg.merchant_keys = dict(data.get("merchant_keys", {}))
         return reg
 
     def save(self, path: Path) -> None:
@@ -128,6 +136,7 @@ class MandateRegistry:
                 self.usage.setdefault(k, []).extend(v)
             self.consumed_nonces |= other.consumed_nonces
             self.consumed_txn_ids |= other.consumed_txn_ids
+            self.merchant_keys.update(other.merchant_keys)
 
     def seen_nonce(self, nonce: str) -> bool:
         return nonce in self.consumed_nonces

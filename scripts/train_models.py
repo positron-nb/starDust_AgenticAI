@@ -28,7 +28,7 @@ from _data import X_of, build_features, feature_list
 from app.config import ACTOR_CLASSES, RANDOM_SEED  # noqa: E402
 from app.models.bundle import ModelBundle, TabularModel  # noqa: E402
 from app.policies.cost_policy import choose_action, exposure_amount, realised_cost  # noqa: E402
-from app.mandates.verifier import HARD_VIOLATIONS  # noqa: E402
+from app.mandates.verifier import FEATURE_VIOLATIONS as HARD_VIOLATIONS  # noqa: E402  (feature-table gate columns)
 
 warnings.filterwarnings("ignore", category=UserWarning)
 MODELS = ROOT / "models"
