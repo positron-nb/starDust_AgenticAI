@@ -1,13 +1,17 @@
 # AEGIS-KYA: Know the agent. Verify its authority. Protect every transaction.
 
+**Team StarDust · Team ID TM-74F08D93A9F**
+
 **Perfios × IIT Bombay Techfest 2026 · Theme 2 (Fraud Detection & Prevention) · Problem 2: Know Your Agent (KYA)**
-*Round 1 ideation abstract (plan). Optional one-page diagram: `docs/architecture.svg`.*
+
+*Round 1 ideation abstract. One-page architecture diagram attached.*
 
 ## 1. Problem & domain chosen
 We chose **Know Your Agent**: real-time detection and trust scoring of AI agents in banking. Agents that browse, decide and pay break a core assumption of fraud control, that "automated" means "suspicious". A customer's own agent can be legitimate, so the real question becomes *what it is authorised to do*.
 
 ## 2. Understanding of the challenge
 There are three separate problems, and solving one does not solve the others.
+
 - **Detection:** humans, bots and LLM agents leave different traces, but recent work finds automation is detectable mainly because pointer and wheel streams are *missing*, which an agent can fake. Detection alone will degrade.
 - **Authorisation:** a detected agent may be legitimate or compromised. A prompt-injected shopping agent has valid credentials; behaviour cannot tell whether a ₹95,000 payment to a new merchant was delegated.
 - **Decision cost:** false positives block legitimate customers and agents. Every action must be priced with the cost matrix and explained to an analyst.
@@ -16,6 +20,7 @@ The crux is to separate *who is acting* from *whether this exact transaction was
 
 ## 3. Proposed approach
 A five-layer, CPU-only scoring service behind `POST /api/v1/score-session`:
+
 1. **Ingestion.** A documented Pydantic schema covers the required fields plus pointer, scroll and optional agent-provenance events. Client telemetry is treated as untrusted; no typed values or credential keystrokes are recorded.
 2. **Three-class actor detector.** Gradient-boosted trees (LightGBM / CatBoost / scikit-learn, chosen on validation) over about 95 behavioural features: "think-time" statistics, typing cadence, teleport-click ratio, pointer-path geometry, navigation entropy and direct-API ratio. Fingerprint features are a minority and will be ablated.
 3. **Intent-to-execution verification (our core novelty).** An AP2-inspired signed mandate (Ed25519) issued only by the bank's trusted consent surface. It binds the principal, the agent's public key, allowed payees and actions, the per-transaction amount, a cumulative budget, frequency, expiry and a nonce. For each payment the agent signs a proof with its own key. Deterministic checks cover signature, trust store, expiry, revocation, delegation, key possession, payee, amount, budget, frequency and replay.
@@ -37,7 +42,7 @@ A five-layer, CPU-only scoring service behind `POST /api/v1/score-session`:
 Banks can allow customers' agents without granting unlimited authority, and stop hijacked agents at the payment boundary. Measured as expected loss per 1,000 sessions against allow-all, rule-based and ML-only policies, legitimate-user friction, and p95 latency against 100 ms.
 
 ## 7. Novelty / differentiation
-The obvious baseline asks "does this session look suspicious?". We additionally ask "is this exact transaction what the customer delegated to this agent?", answered cryptographically and deterministically. We also keep actor class and maliciousness separate, so a legitimate agent can be trusted while a single out-of-scope payment is blocked. A counterfactual view shows the decision an ML-only system would have made.
+The obvious baseline asks "does this session look suspicious?". We additionally ask "is this exact transaction what the customer delegated to this agent?", answered cryptographically and deterministically. Actor class and maliciousness stay separate, so a trusted agent's single out-of-scope payment is still blocked.
 
 ## 8. Evaluation plan
 - **Metrics:** macro-F1 and per-class recall; ROC-AUC and PR-AUC for malicious vs legitimate sessions, overall and on the unseen framework and unseen attack; expected cost per 1,000 sessions; p50 and p95 latency; reason-code coverage; hard mode reported separately.
@@ -51,7 +56,8 @@ The obvious baseline asks "does this session look suspicious?". We additionally 
 - **Safety:** no LLM approves a payment; ML cannot override a failed mandate check.
 
 ## 10. Feasibility and risks
-*[Team to complete: members and relevant skills, e.g. ML, backend and security, frontend.]* A working skeleton of the pipeline already exists in our repository, which de-risks the build.
+**Team StarDust:** **Abhishek Kumar Singh** (leader): ML and feature engineering (actor and risk models); **Abhinav Rai**: security and backend (Ed25519 mandates, FastAPI); **Gaurav Singh Rajpoot**: data and evaluation (session generator, metrics); **Naman Singh**: frontend and visualisation (control room, mock bank). A working pipeline skeleton already exists, which de-risks the build.
+
 - **Risk:** synthetic data overstates accuracy. **Mitigation:** held-out families, hard-mode and camouflaged-fraud sets, real volunteer sessions.
 - **Risk:** strong mimicry defeats behavioural detection. **Mitigation:** authority is enforced by the mandate regardless of detection.
 - **Risk:** prompt-injection phrasing generalises poorly. **Mitigation:** the deviation-based signal does not depend on the wording of the attack.
