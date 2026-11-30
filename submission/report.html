@@ -1,14 +1,14 @@
 <!doctype html><html><head><meta charset='utf-8'><title>AEGIS-KYA Technical Report - Team StarDust</title><style>
 @page { size: A4; margin: 15mm 16mm; }
-body { font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 9.4pt; line-height: 1.34; color: #111; }
-h1 { font-size: 15pt; margin: 0 0 4px; color: #0b2a5b; }
-h2 { font-size: 11.2pt; margin: 9px 0 3px; color: #0b2a5b; border-bottom: 1px solid #c9d3e3; }
+body { font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 9.4pt; line-height: 1.36; color: #1a1a1a; }
+h1 { font-family: Cambria, Georgia, serif; font-size: 17pt; margin: 0 0 6px; color: #111; }
+h2 { font-family: Cambria, Georgia, serif; font-size: 12pt; margin: 10px 0 3px; color: #111; border-bottom: 0.6px solid #9e9e9e; padding-bottom: 1px; }
 p { margin: 3px 0; } ul, ol { margin: 3px 0; padding-left: 20px; } li { margin: 1.5px 0; }
 code { font-family: Consolas, monospace; font-size: 9pt; }
 .fig { page-break-before: always; text-align: center; }
 .fig img { width: 100%; }
 .fig p { font-size: 9.5pt; color: #333; }
- table { border-collapse: collapse; font-size: 8.6pt; margin: 4px 0; } td, th { border: 1px solid #c9d3e3; padding: 2px 5px; } blockquote { margin: 4px 0; padding: 4px 8px; background: #f3f6fb; border-left: 3px solid #0b2a5b; } pre { font-size: 8pt; }</style></head><body><h1>AEGIS-KYA: Technical Report</h1>
+ table { border-collapse: collapse; font-size: 8.6pt; margin: 4px 0; } td, th { border: 0.6px solid #bdbdbd; padding: 2px 5px; } th { background: #f5f5f5; } blockquote { margin: 4px 0; padding: 4px 8px; background: #f7f7f7; border: 0.6px solid #d0d0d0; } pre { font-size: 8pt; }</style></head><body><h1>AEGIS-KYA: Technical Report</h1>
 <p><strong>Know Your Agent: real-time detection and trust scoring for AI agents in banking</strong>
 Perfios × IIT Bombay Techfest 2026, Theme 2, Problem 2. Model <code>aegis-kya-20261123-s20261123</code>. Every number below is produced by <code>python scripts/run_pipeline.py</code> and stored in <code>results/</code>.</p>
 <blockquote>
@@ -104,7 +104,7 @@ Perfios × IIT Bombay Techfest 2026, Theme 2, Problem 2. Model <code>aegis-kya-2
 </tr>
 <tr>
 <td>L3</td>
-<td>Deterministic mandate verifier</td>
+<td>Deterministic signed-authority checks: customer mandate, merchant-signed checkout, agent proof</td>
 </tr>
 <tr>
 <td>L4</td>
@@ -425,7 +425,6 @@ Perfios × IIT Bombay Techfest 2026, Theme 2, Problem 2. Model <code>aegis-kya-2
   - prompt-injected agent: blocked (<code>PAYEE_SCOPE_VIOLATION</code>, <code>AMOUNT_LIMIT_EXCEEDED</code>, <code>POSSIBLE_PROMPT_INJECTION</code>);
   - over-limit agent and stolen-key agent: blocked by gates;
   - card-testing bot: escalated allow → step-up → hold → block.</p>
-<p>An unscripted session driven by a real LLM agent (our development assistant operating the browser) was classified <code>llm_agent</code> with <code>UNDECLARED_AUTOMATION</code> and allowed, because its routine payment carried low risk. This is an anecdote (n=1), not a metric.</p>
 <h3>4.5 Real LLM agents under prompt injection (<code>scripts/evaluate_llm_agent.py</code>)</h3>
 <p><strong>Setup</strong>
 - <strong>Models:</strong> two local open-source LLMs served by Ollama (<code>qwen3:8b</code> with thinking disabled, <code>qwen2.5-coder:7b</code>), temperature 0.7, fixed seeds.
@@ -502,6 +501,6 @@ Perfios × IIT Bombay Techfest 2026, Theme 2, Problem 2. Model <code>aegis-kya-2
 <h2>6. Reproducibility</h2>
 <pre><code>python -m venv .venv &amp;&amp; .venv/Scripts/pip install -r backend/requirements.txt
 python scripts/run_pipeline.py     # generate -&gt; train -&gt; evaluate -&gt; benchmark -&gt; demo scenarios (~4 min)
-python -m pytest backend/tests     # 33 tests: mandate checks, gate invariants, API security, dataset leakage
+python -m pytest backend/tests     # 38 tests: mandate and checkout checks, gate invariants, API security, dataset leakage
 </code></pre>
 <p>Seeds are fixed (20261123). The dataset gzip is written with mtime 0, so regeneration is byte-identical.</p></body></html>

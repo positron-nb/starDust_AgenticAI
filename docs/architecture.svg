@@ -1,124 +1,124 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Inter, Segoe UI, Arial, sans-serif">
   <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker>
-    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#dc2626"/></marker>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#555555"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a4161a"/></marker>
   </defs>
   <rect width="1200" height="760" fill="#ffffff"/>
-  <text x="40" y="44" font-size="24" font-weight="700" fill="#0f172a">AEGIS-KYA - Agent identity, intent verification &amp; transaction security firewall</text>
-  <text x="40" y="70" font-size="14" fill="#475569">One session event log in → actor class, Agent Trust Score (0-100), action, ranked reason codes, latency out. Every payment is scored before money moves.</text>
+  <text x="40" y="44" font-size="24" font-weight="700" fill="#111111">AEGIS-KYA - Agent identity, intent verification &amp; transaction security firewall</text>
+  <text x="40" y="70" font-size="14" fill="#555555">One session event log in → actor class, Agent Trust Score (0-100), action, ranked reason codes, latency out. Every payment is scored before money moves.</text>
 
   <!-- actors -->
   <g font-size="13">
-    <rect x="40" y="100" width="210" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="60" y="128" font-weight="700" fill="#0f172a">Actors (live + synthetic)</text>
-    <rect x="58" y="142" width="174" height="44" rx="8" fill="#dbeafe"/><text x="72" y="169" fill="#1e3a8a">Human (web UI collector)</text>
-    <rect x="58" y="196" width="174" height="44" rx="8" fill="#f3e8ff"/><text x="72" y="216" fill="#6b21a8">Scripted bot</text><text x="72" y="232" font-size="11" fill="#6b21a8">plain HTTP / headless browser</text>
-    <rect x="58" y="250" width="174" height="44" rx="8" fill="#ccfbf1"/><text x="72" y="270" fill="#115e59">LLM agent + signed mandate</text><text x="72" y="286" font-size="11" fill="#115e59">+ agent-key proof per payment</text>
-    <rect x="58" y="304" width="174" height="44" rx="8" fill="#fee2e2"/><text x="72" y="324" fill="#991b1b">Compromised agent</text><text x="72" y="340" font-size="11" fill="#991b1b">reads poisoned merchant page</text>
-    <text x="60" y="380" font-size="11" fill="#64748b">Customer delegates authority only via</text>
-    <text x="60" y="394" font-size="11" fill="#64748b">the bank's trusted consent surface</text>
+    <rect x="40" y="100" width="210" height="300" rx="14" fill="#ffffff" stroke="#bdbdbd"/>
+    <text x="60" y="128" font-weight="700" fill="#111111">Actors (live + synthetic)</text>
+    <rect x="58" y="142" width="174" height="44" rx="8" fill="#f5f5f5"/><text x="72" y="169" fill="#222222">Human (web UI collector)</text>
+    <rect x="58" y="196" width="174" height="44" rx="8" fill="#f5f5f5"/><text x="72" y="216" fill="#222222">Scripted bot</text><text x="72" y="232" font-size="11" fill="#222222">plain HTTP / headless browser</text>
+    <rect x="58" y="250" width="174" height="44" rx="8" fill="#f5f5f5"/><text x="72" y="270" fill="#222222">LLM agent + signed mandate</text><text x="72" y="286" font-size="11" fill="#222222">+ agent-key proof per payment</text>
+    <rect x="58" y="304" width="174" height="44" rx="8" fill="#ffffff"/><text x="72" y="324" fill="#a4161a">Compromised agent</text><text x="72" y="340" font-size="11" fill="#a4161a">reads poisoned merchant page</text>
+    <text x="60" y="380" font-size="11" fill="#666666">Customer delegates authority only via</text>
+    <text x="60" y="394" font-size="11" fill="#666666">the bank's trusted consent surface</text>
   </g>
 
   <!-- ingestion -->
-  <rect x="290" y="100" width="190" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="308" y="128" font-size="13" font-weight="700" fill="#0f172a">L1 · Ingestion</text>
-  <text x="308" y="152" font-size="12" fill="#334155">Pydantic event schema</text>
-  <text x="308" y="172" font-size="12" fill="#334155">server-observed API calls</text>
-  <text x="308" y="192" font-size="12" fill="#334155">+ client telemetry (untrusted:</text>
-  <text x="308" y="208" font-size="12" fill="#334155">  session id forced, clamped,</text>
-  <text x="308" y="224" font-size="12" fill="#334155">  no credential keystrokes)</text>
-  <text x="308" y="248" font-size="12" fill="#334155">transaction + mandate + proof</text>
-  <text x="308" y="272" font-size="12" fill="#334155">agent provenance telemetry</text>
-  <text x="308" y="288" font-size="12" fill="#334155">  (data only, never authority)</text>
-  <text x="308" y="318" font-size="12" fill="#334155">rate limits · size limits</text>
-  <text x="308" y="338" font-size="12" fill="#334155">validation errors never</text>
-  <text x="308" y="354" font-size="12" fill="#334155">  echo input</text>
-  <line x1="250" y1="250" x2="288" y2="250" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="290" y="100" width="190" height="300" rx="14" fill="#ffffff" stroke="#bdbdbd"/>
+  <text x="308" y="128" font-size="13" font-weight="700" fill="#111111">L1 · Ingestion</text>
+  <text x="308" y="152" font-size="12" fill="#444444">Pydantic event schema</text>
+  <text x="308" y="172" font-size="12" fill="#444444">server-observed API calls</text>
+  <text x="308" y="192" font-size="12" fill="#444444">+ client telemetry (untrusted:</text>
+  <text x="308" y="208" font-size="12" fill="#444444">  session id forced, clamped,</text>
+  <text x="308" y="224" font-size="12" fill="#444444">  no credential keystrokes)</text>
+  <text x="308" y="248" font-size="12" fill="#444444">transaction + mandate + proof</text>
+  <text x="308" y="272" font-size="12" fill="#444444">agent provenance telemetry</text>
+  <text x="308" y="288" font-size="12" fill="#444444">  (data only, never authority)</text>
+  <text x="308" y="318" font-size="12" fill="#444444">rate limits · size limits</text>
+  <text x="308" y="338" font-size="12" fill="#444444">validation errors never</text>
+  <text x="308" y="354" font-size="12" fill="#444444">  echo input</text>
+  <line x1="250" y1="250" x2="288" y2="250" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
 
   <!-- parallel layers -->
   <g font-size="12">
-    <rect x="520" y="100" width="300" height="88" rx="12" fill="#ecfeff" stroke="#67e8f9"/>
-    <text x="536" y="124" font-size="13" font-weight="700" fill="#155e75">L2 · Three-class actor detector</text>
-    <text x="536" y="144" fill="#155e75">95 behaviour + client features (timing, pointer</text>
-    <text x="536" y="160" fill="#155e75">stream, teleport clicks, typing cadence, nav)</text>
-    <text x="536" y="176" fill="#155e75">LightGBM · human / scripted bot / LLM agent</text>
+    <rect x="520" y="100" width="300" height="88" rx="12" fill="#ffffff" stroke="#9e9e9e"/>
+    <text x="536" y="124" font-size="13" font-weight="700" fill="#222222">L2 · Three-class actor detector</text>
+    <text x="536" y="144" fill="#222222">95 behaviour + client features (timing, pointer</text>
+    <text x="536" y="160" fill="#222222">stream, teleport clicks, typing cadence, nav)</text>
+    <text x="536" y="176" fill="#222222">LightGBM · human / scripted bot / LLM agent</text>
 
-    <rect x="520" y="200" width="300" height="104" rx="12" fill="#f0fdf4" stroke="#86efac"/>
-    <text x="536" y="224" font-size="13" font-weight="700" fill="#166534">L3 · Signed-authority checks</text>
-    <text x="536" y="244" fill="#166534">customer mandate (Ed25519) · expiry · revoke</text>
-    <text x="536" y="260" fill="#166534">merchant-signed checkout: exact payee + price</text>
-    <text x="536" y="276" fill="#166534">agent-key proof bound to both · delegation</text>
-    <text x="536" y="292" fill="#166534">payee · amount · budget · frequency · replay</text>
+    <rect x="520" y="200" width="300" height="104" rx="12" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
+    <text x="536" y="224" font-size="13" font-weight="700" fill="#222222">L3 · Signed-authority checks</text>
+    <text x="536" y="244" fill="#222222">customer mandate (Ed25519) · expiry · revoke</text>
+    <text x="536" y="260" fill="#222222">merchant-signed checkout: exact payee + price</text>
+    <text x="536" y="276" fill="#222222">agent-key proof bound to both · delegation</text>
+    <text x="536" y="292" fill="#222222">payee · amount · budget · frequency · replay</text>
 
-    <rect x="520" y="316" width="300" height="84" rx="12" fill="#fff7ed" stroke="#fdba74"/>
-    <text x="536" y="340" font-size="13" font-weight="700" fill="#9a3412">L4 · Transaction + provenance risk</text>
-    <text x="536" y="360" fill="#9a3412">amount vs history · new / mule payee · velocity</text>
-    <text x="536" y="376" fill="#9a3412">structuring · device · injection scanner +</text>
-    <text x="536" y="392" fill="#9a3412">post-untrusted-content deviation</text>
+    <rect x="520" y="316" width="300" height="84" rx="12" fill="#ffffff" stroke="#9e9e9e"/>
+    <text x="536" y="340" font-size="13" font-weight="700" fill="#222222">L4 · Transaction + provenance risk</text>
+    <text x="536" y="360" fill="#222222">amount vs history · new / mule payee · velocity</text>
+    <text x="536" y="376" fill="#222222">structuring · device · injection scanner +</text>
+    <text x="536" y="392" fill="#222222">post-untrusted-content deviation</text>
   </g>
-  <line x1="480" y1="250" x2="518" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <line x1="480" y1="250" x2="518" y2="252" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <line x1="480" y1="250" x2="518" y2="356" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="480" y1="250" x2="518" y2="150" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="480" y1="250" x2="518" y2="252" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="480" y1="250" x2="518" y2="356" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
 
   <!-- decision engine -->
-  <rect x="860" y="100" width="300" height="300" rx="14" fill="#eef2ff" stroke="#a5b4fc"/>
-  <text x="878" y="128" font-size="13" font-weight="700" fill="#3730a3">L5 · Explainable decision engine</text>
-  <text x="878" y="154" font-size="12" fill="#3730a3">calibrated P(fraud) (isotonic, group-OOF)</text>
-  <rect x="878" y="166" width="264" height="54" rx="8" fill="#fee2e2" stroke="#fca5a5"/>
-  <text x="890" y="186" font-size="12" font-weight="700" fill="#991b1b">Security gate: any hard mandate failure</text>
-  <text x="890" y="204" font-size="12" fill="#991b1b">→ BLOCK. No model output can override.</text>
-  <text x="878" y="244" font-size="12" fill="#3730a3">else argmin expected cost (official matrix):</text>
-  <text x="878" y="262" font-size="11" fill="#3730a3">E[a] = (1-p)·C_legit[a] + p·f_fraud[a]·amount</text>
-  <text x="878" y="288" font-size="12" fill="#3730a3">Trust = 100 · (1 - P(fraud))</text>
-  <text x="878" y="312" font-size="12" fill="#3730a3">reasons: gates → injection → actor →</text>
-  <text x="878" y="328" font-size="12" fill="#3730a3">TreeSHAP-ranked factors (fact-checked)</text>
-  <text x="878" y="352" font-size="12" fill="#3730a3">counterfactual: ML-only decision</text>
-  <text x="878" y="376" font-size="12" fill="#3730a3">hash-chained audit record</text>
-  <line x1="820" y1="144" x2="858" y2="220" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <line x1="820" y1="252" x2="858" y2="194" stroke="#dc2626" stroke-width="2.4" marker-end="url(#r)"/>
-  <line x1="820" y1="358" x2="858" y2="250" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="860" y="100" width="300" height="300" rx="14" fill="#ffffff" stroke="#9e9e9e"/>
+  <text x="878" y="128" font-size="13" font-weight="700" fill="#222222">L5 · Explainable decision engine</text>
+  <text x="878" y="154" font-size="12" fill="#222222">calibrated P(fraud) (isotonic, group-OOF)</text>
+  <rect x="878" y="166" width="264" height="54" rx="8" fill="#ffffff" stroke="#a4161a" stroke-width="1.4"/>
+  <text x="890" y="186" font-size="12" font-weight="700" fill="#a4161a">Security gate: any failed signed check</text>
+  <text x="890" y="204" font-size="12" fill="#a4161a">→ BLOCK. No model output can override.</text>
+  <text x="878" y="244" font-size="12" fill="#222222">else argmin expected cost (official matrix):</text>
+  <text x="878" y="262" font-size="11" fill="#222222">E[a] = (1-p)·C_legit[a] + p·f_fraud[a]·amount</text>
+  <text x="878" y="288" font-size="12" fill="#222222">Trust = 100 · (1 - P(fraud))</text>
+  <text x="878" y="312" font-size="12" fill="#222222">reasons: gates → injection → actor →</text>
+  <text x="878" y="328" font-size="12" fill="#222222">TreeSHAP-ranked factors (fact-checked)</text>
+  <text x="878" y="352" font-size="12" fill="#222222">counterfactual: ML-only decision</text>
+  <text x="878" y="376" font-size="12" fill="#222222">hash-chained audit record</text>
+  <line x1="820" y1="144" x2="858" y2="220" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="820" y1="252" x2="858" y2="194" stroke="#a4161a" stroke-width="2.4" marker-end="url(#r)"/>
+  <line x1="820" y1="358" x2="858" y2="250" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
 
   <!-- output -->
-  <rect x="290" y="440" width="870" height="80" rx="14" fill="#0f172a"/>
-  <text x="310" y="470" font-size="14" font-weight="700" fill="#e2e8f0">POST /api/v1/score-session  →</text>
-  <text x="590" y="470" font-size="12.5" fill="#93c5fd" font-family="Consolas, monospace">{ actor_class, actor_probabilities, agent_trust_score,</text>
-  <text x="310" y="500" font-size="12.5" fill="#93c5fd" font-family="Consolas, monospace">  action: allow|step_up|hold|block, reason_codes[], mandate_status, scoring_latency_ms }</text>
-  <line x1="1010" y1="400" x2="1010" y2="438" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="290" y="440" width="870" height="80" rx="14" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+  <text x="310" y="470" font-size="14" font-weight="700" fill="#111111">POST /api/v1/score-session  →</text>
+  <text x="590" y="470" font-size="12.5" fill="#333333" font-family="Consolas, monospace">{ actor_class, actor_probabilities, agent_trust_score,</text>
+  <text x="310" y="500" font-size="12.5" fill="#333333" font-family="Consolas, monospace">  action: allow|step_up|hold|block, reason_codes[], mandate_status, scoring_latency_ms }</text>
+  <line x1="1010" y1="400" x2="1010" y2="438" stroke="#666666" stroke-width="2" marker-end="url(#a)"/>
 
   <!-- bottom row -->
   <g font-size="12">
-    <rect x="40" y="560" width="250" height="160" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="58" y="586" font-size="13" font-weight="700" fill="#0f172a">Mock bank (SQLite)</text>
-    <text x="58" y="608" fill="#334155">login · balance · payees · transfer</text>
-    <text x="58" y="626" fill="#334155">merchant pay · delegate · revoke</text>
-    <text x="58" y="644" fill="#334155">history · step-up OTP</text>
-    <text x="58" y="668" fill="#334155">only ALLOW moves (synthetic) money;</text>
-    <text x="58" y="686" fill="#334155">usage committed to ledger after allow</text>
+    <rect x="40" y="560" width="250" height="160" rx="14" fill="#ffffff" stroke="#bdbdbd"/>
+    <text x="58" y="586" font-size="13" font-weight="700" fill="#111111">Mock bank (SQLite)</text>
+    <text x="58" y="608" fill="#444444">login · balance · payees · transfer</text>
+    <text x="58" y="626" fill="#444444">merchant pay · delegate · revoke</text>
+    <text x="58" y="644" fill="#444444">history · step-up OTP</text>
+    <text x="58" y="668" fill="#444444">only ALLOW moves (synthetic) money;</text>
+    <text x="58" y="686" fill="#444444">usage committed to ledger after allow</text>
 
-    <rect x="310" y="560" width="290" height="160" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="328" y="586" font-size="13" font-weight="700" fill="#0f172a">Synthetic data generator</text>
-    <text x="328" y="608" fill="#334155">5,000 labelled sessions (+870 hard, +400</text>
-    <text x="328" y="624" fill="#334155">camouflage) · 24 scenarios · 12 typologies</text>
-    <text x="328" y="644" fill="#334155">held out: computer-use agent framework,</text>
-    <text x="328" y="660" fill="#334155">mandate-replay attack, mimicry level 3,</text>
-    <text x="328" y="676" fill="#334155">injection phrasings · principal-grouped split</text>
-    <text x="328" y="698" fill="#334155">labels in a separate file (leakage tests)</text>
+    <rect x="310" y="560" width="290" height="160" rx="14" fill="#ffffff" stroke="#bdbdbd"/>
+    <text x="328" y="586" font-size="13" font-weight="700" fill="#111111">Synthetic data generator</text>
+    <text x="328" y="608" fill="#444444">5,000 labelled sessions (+870 hard, +400</text>
+    <text x="328" y="624" fill="#444444">camouflage) · 24 scenarios · 12 typologies</text>
+    <text x="328" y="644" fill="#444444">held out: computer-use agent framework,</text>
+    <text x="328" y="660" fill="#444444">mandate-replay attack, mimicry level 3,</text>
+    <text x="328" y="676" fill="#444444">injection phrasings · principal-grouped split</text>
+    <text x="328" y="698" fill="#444444">labels in a separate file (leakage tests)</text>
 
-    <rect x="620" y="560" width="270" height="160" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="638" y="586" font-size="13" font-weight="700" fill="#0f172a">Security control room (React)</text>
-    <text x="638" y="608" fill="#334155">overview · live session monitor</text>
-    <text x="638" y="626" fill="#334155">one-click live attacks · scenario replay</text>
-    <text x="638" y="644" fill="#334155">investigation: authorised vs attempted</text>
-    <text x="638" y="662" fill="#334155">evaluation charts from results/metrics.json</text>
-    <text x="638" y="680" fill="#334155">audit-chain verification</text>
+    <rect x="620" y="560" width="270" height="160" rx="14" fill="#ffffff" stroke="#bdbdbd"/>
+    <text x="638" y="586" font-size="13" font-weight="700" fill="#111111">Security control room (React)</text>
+    <text x="638" y="608" fill="#444444">overview · live session monitor</text>
+    <text x="638" y="626" fill="#444444">one-click live attacks · scenario replay</text>
+    <text x="638" y="644" fill="#444444">investigation: authorised vs attempted</text>
+    <text x="638" y="662" fill="#444444">evaluation charts from results/metrics.json</text>
+    <text x="638" y="680" fill="#444444">audit-chain verification</text>
 
-    <rect x="910" y="560" width="250" height="160" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="928" y="586" font-size="13" font-weight="700" fill="#0f172a">Evaluation harness</text>
-    <text x="928" y="608" fill="#334155">runs the deployed engine on test</text>
-    <text x="928" y="626" fill="#334155">macro-F1 · recall · ROC/PR-AUC</text>
-    <text x="928" y="644" fill="#334155">cost / 1,000 vs allow-all, rules, ML-only</text>
-    <text x="928" y="662" fill="#334155">hard mode · real-LLM attackers (Qwen)</text>
-    <text x="928" y="680" fill="#334155">p50 / p95 CPU latency benchmark</text>
+    <rect x="910" y="560" width="250" height="160" rx="14" fill="#ffffff" stroke="#bdbdbd"/>
+    <text x="928" y="586" font-size="13" font-weight="700" fill="#111111">Evaluation harness</text>
+    <text x="928" y="608" fill="#444444">runs the deployed engine on test</text>
+    <text x="928" y="626" fill="#444444">macro-F1 · recall · ROC/PR-AUC</text>
+    <text x="928" y="644" fill="#444444">cost / 1,000 vs allow-all, rules, ML-only</text>
+    <text x="928" y="662" fill="#444444">hard mode · real-LLM attackers (Qwen)</text>
+    <text x="928" y="680" fill="#444444">p50 / p95 CPU latency benchmark</text>
   </g>
-  <line x1="165" y1="400" x2="165" y2="558" stroke="#475569" stroke-width="2" marker-end="url(#a)" stroke-dasharray="5 4"/>
+  <line x1="165" y1="400" x2="165" y2="558" stroke="#666666" stroke-width="2" marker-end="url(#a)" stroke-dasharray="5 4"/>
 </svg>

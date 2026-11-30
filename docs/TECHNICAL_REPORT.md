@@ -74,7 +74,7 @@ Tests (`backend/tests/test_dataset.py`) assert four things:
 |---|---|
 | L1 | Pydantic ingestion; untrusted client telemetry is sanitised |
 | L2 | Three-class actor detector (95 behaviour/client features) |
-| L3 | Deterministic mandate verifier |
+| L3 | Deterministic signed-authority checks: customer mandate, merchant-signed checkout, agent proof |
 | L4 | Transaction (28 features) and provenance (5) risk; mandate outcomes also enter the full model as 24 features |
 | L5 | Calibrated risk model, security gates, cost policy, reason codes, audit |
 
@@ -216,8 +216,6 @@ On the test split, AEGIS-KYA's cost is about 0.03% of allow-all's and 6.5% of ML
   - over-limit agent and stolen-key agent: blocked by gates;
   - card-testing bot: escalated allow → step-up → hold → block.
 
-  An unscripted session driven by a real LLM agent (our development assistant operating the browser) was classified `llm_agent` with `UNDECLARED_AUTOMATION` and allowed, because its routine payment carried low risk. This is an anecdote (n=1), not a metric.
-
 ### 4.5 Real LLM agents under prompt injection (`scripts/evaluate_llm_agent.py`)
 **Setup**
 - **Models:** two local open-source LLMs served by Ollama (`qwen3:8b` with thinking disabled, `qwen2.5-coder:7b`), temperature 0.7, fixed seeds.
@@ -266,6 +264,6 @@ On the test split, AEGIS-KYA's cost is about 0.03% of allow-all's and 6.5% of ML
 ```
 python -m venv .venv && .venv/Scripts/pip install -r backend/requirements.txt
 python scripts/run_pipeline.py     # generate -> train -> evaluate -> benchmark -> demo scenarios (~4 min)
-python -m pytest backend/tests     # 33 tests: mandate checks, gate invariants, API security, dataset leakage
+python -m pytest backend/tests     # 38 tests: mandate and checkout checks, gate invariants, API security, dataset leakage
 ```
 Seeds are fixed (20261123). The dataset gzip is written with mtime 0, so regeneration is byte-identical.

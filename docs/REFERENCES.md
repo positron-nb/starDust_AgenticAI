@@ -14,6 +14,8 @@
 12. D. J. Bernstein et al. *High-speed high-security signatures* (Ed25519), 2012. Implemented with the `cryptography` package.
 13. Perfios × IIT Bombay Techfest. *Agentic AI in BFSI: Hackathon 2026*, problem statement (13 pp.).
 
-Software (all open source): FastAPI, Pydantic, scikit-learn, LightGBM, CatBoost, cryptography, NumPy, pandas, React, Vite, Tailwind CSS, Recharts, lucide-react.
+14. Qwen Team. *Qwen3* (Qwen3-8B) and *Qwen2.5-Coder* (Qwen2.5-Coder-7B-Instruct) open-weight models, used as real LLM agents in the attack test via Ollama (https://ollama.com).
+
+Software (all open source): FastAPI, Pydantic, scikit-learn, LightGBM, CatBoost, cryptography, NumPy, pandas, React, Vite, Tailwind CSS, Recharts, lucide-react, Ollama.
 
 **Paid or closed APIs:** none are used by the solution, the dataset or the evaluation. The repository was built with the help of an AI coding assistant (declared for transparency). It is not part of the submitted system.

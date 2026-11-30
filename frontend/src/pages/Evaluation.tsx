@@ -27,7 +27,7 @@ export default function Evaluation() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Dataset & model evaluation</h1>
-        <p className="text-sm text-muted">All numbers are read from <Mono>results/metrics.json</Mono> produced by <Mono>scripts/evaluate_models.py</Mono> on the untouched test split and the separate hard-mode and camouflage sets. Synthetic data: {M.data_source}.</p>
+        <p className="text-sm text-muted">All numbers are read from <Mono>results/metrics.json</Mono> produced by <Mono>scripts/evaluate_models.py</Mono> on the untouched test split and the separate hard-mode and camouflage sets. Data: {M.data_source}. The real-LLM test below uses real open-source models.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">

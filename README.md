@@ -125,14 +125,14 @@ The model drives the bank through tool calls. The checkout page it reads is beni
 ## Reproduce every number
 ```powershell
 .venv\Scripts\python scripts\run_pipeline.py      # generate -> features -> train -> evaluate -> benchmark -> demo scenarios (~4 min)
-.venv\Scripts\python -m pytest backend\tests      # 33 tests
+.venv\Scripts\python -m pytest backend\tests      # 38 tests
 ```
 Individual steps: `generate_dataset.py`, `train_models.py`, `evaluate_models.py`, `benchmark_latency.py`, `build_demo_scenarios.py`.
 - Seed 20261123; dataset regeneration is byte-identical.
 - Outputs: `results/metrics.json`, `results/latency_benchmark.json`, `results/test_predictions.csv`, `results/figures/*.png`, `docs/RESULTS_SUMMARY.csv`, `models/training_report.json`.
 - Thresholds and policy are tuned only on the validation split. Test and hard-mode data are used only for evaluation; see `docs/LIMITATIONS.md` #5 for how the benchmark itself was revised.
 
-**Optional real LLM planner for the live agent:** set `AEGIS_LLM_BASE_URL` to an OpenAI-compatible endpoint, e.g. a local open-source model, and set `AEGIS_LLM_MODEL`. Runs then report `planner=llm`. It is not required for, and not used by, any reported result.
+**Real LLM backend:** the real-LLM agent uses local Ollama by default (`AEGIS_LLM_BASE_URL=http://127.0.0.1:11434`, `AEGIS_LLM_MODEL=qwen3:8b`). Any OpenAI-compatible server (vLLM, LM Studio) also works. The scripted demo agents and all synthetic results need no LLM.
 
 ## Repository structure
 ```
@@ -148,7 +148,7 @@ aegis-kya/
     models/       model bundle containers
     simulation/   motor models, dataset generator, mock bank, live agents
     audit/        hash-chained audit log
-  backend/tests/  33 tests (mandates, gate invariants, API security, dataset leakage)
+  backend/tests/  38 tests (mandates, checkout binding, gate invariants, API security, dataset leakage)
   frontend/src/   React control room + mock bank UI (pages, components, charts, hooks, services, bank)
   agents/         CLI runners: legitimate_agent, compromised_agent, scripted_bot, human_session
   scripts/        generate, train, evaluate, benchmark, demo scenarios, volunteer export, run_pipeline

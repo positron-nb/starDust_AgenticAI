@@ -10,7 +10,7 @@
 | 0–2 | Problem | Agents pay on customers' behalf; bot controls cannot tell a good agent from a hijacked one. Three questions: who, authorised?, what action | Brief p.4 |
 | 2–4 | Insight | Detection degrades (mimicry), so authority must be cryptographic. Show the separation of actor class and maliciousness | Research review §C |
 | 4–6 | Architecture | Five layers; signed mandate plus agent proof; gates before the cost policy; no LLM in the decision | `architecture.svg` |
-| 6–15 | **Live demo** | Human, legit agent, injected agent (signature), over-limit, stolen key, bot, replay of the mimic, audit | `DEMO_SCRIPT.md` |
+| 6–14 | **Live demo** | Human, legit agent, injected agent (signature), over-limit, stolen key, bot, replay of the mimic, audit | `DEMO_SCRIPT.md` |
 | 14–15 | Real-LLM attack test | 39/40 hijacked, 39/39 blocked, 0 harmful, 10/10 legitimate allowed; before/after checkout binding | Evaluation page, `llm_agent_eval.json` |
 | 15–18 | Results table | One row per metric (`RESULTS_SUMMARY.csv`); cost bars; ablations; hard mode with the naive 0% vs mimic-aware 74%; camouflage stress test | Evaluation page |
 | 18–19 | Responsible design | Privacy (no key values, nothing on credential fields, consent); fairness for assistive-tech users; hash-chained audit; threat model | `threat_model.md` |
@@ -61,7 +61,7 @@
 **9. How reproducible are your results?**
 - One command (`scripts/run_pipeline.py`), fixed seeds, byte-identical dataset regeneration.
 - Every dashboard chart reads `results/metrics.json`.
-- 33 automated tests, including leakage and security invariants.
+- 38 automated tests, including checkout binding, leakage and security invariants.
 
 **10. How would this scale in a production bank?**
 - Scoring is stateless and horizontally scalable.

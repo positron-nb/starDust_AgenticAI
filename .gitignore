@@ -16,3 +16,4 @@ frontend/dist/
 *.log
 results_pipeline.log
 catboost_info/
+presentation/node_modules/

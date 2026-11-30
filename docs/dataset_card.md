@@ -20,7 +20,7 @@
 | `data/metadata/mandate_registry.json` | Issuer trust store (dataset issuer public key), agent registry, revocations, prior-usage ledger, consumed nonces |
 | `data/metadata/generator_config.json`, `dataset_stats.json` | Configuration and statistics |
 | `data/processed/features_*.csv.gz`, `feature_groups.json` | Extracted features (rebuildable) |
-| `data/demo/scenarios.json` | Nine deterministic demo sessions |
+| `data/demo/scenarios.json` | Ten deterministic demo sessions |
 
 **Label columns:** `actor_class` (human / scripted_bot / llm_agent), `malicious` (0/1), `scenario`, `framework` (generator motor), `typology`, `split`, `hard_mode`, `hard_level`, `exposure_amount`, `n_txn`, `declared_agent`, `telemetry`, `injection_family`, `data_source`. Labels never appear in events, and generator identifiers never appear in features. Both are asserted by `backend/tests/test_dataset.py`.
 
